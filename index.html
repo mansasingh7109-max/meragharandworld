@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi"><head>
 <link rel="stylesheet" href="profile-box-style.css">
-<link rel="stylesheet" href="name-photo-style.css">
-  
+<link rel="stylesheet" href="name-photo-style.css">  
 <script>
 /* ===== DATA LOCK - isko sabse upar rakho ===== */
 </script>
@@ -378,12 +377,6 @@ button{
 
 
 
-
-
-   
-
-
-
 /* SIRF NAME + PHOTO STYLE - aur kuch nahi chhedega */
 
 /* Naam CENTER + Photo RIGHT + Gap */
@@ -443,6 +436,7 @@ button{
   object-fit:cover !important;
   display:block !important;
 }   
+   
 </style>
 <script>
 /* FINAL VISITOR FIX - Kaun dekhega patti hamesha chhupi rahegi */
@@ -777,26 +771,25 @@ body{
 
 
 
+/* pfFriendList - Hide nahi hoga, poora dikhega */
+#pfFriendList{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  max-height:300px !important;
+  min-height:90px !important;
+  overflow-y:auto !important;
+  padding:8px !important;
+  background:#fff !important;
+  border:1px solid #ffcc80 !important;
+  border-radius:12px !important;
+}
+#pfFriendList > div{
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
 
-/* SIRF Pehle wala Notifications Box SHOW karo - Hide mat hone do */
-#reqSec{
-  display:block !important;
-  visibility:visible !important;
-  opacity:1 !important;
-  height:auto !important;
-  overflow:visible !important;
-  margin:10px !important;
-}
-#reqSec > div{
-  display:block !important;
-  visibility:visible !important;
-}
-#reqList, #notifList{
-  display:block !important;
-  visibility:visible !important;
-  opacity:1 !important;
-  min-height:30px !important;
-}
 
 
     
@@ -995,6 +988,25 @@ body{ overflow-x:hidden !important; }
 
 
 
+/* SIRF Pehle wala Notifications Box SHOW karo - Hide mat hone do */
+#reqSec{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  height:auto !important;
+  overflow:visible !important;
+  margin:10px !important;
+}
+#reqSec > div{
+  display:block !important;
+  visibility:visible !important;
+}
+#reqList, #notifList{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  min-height:30px !important;
+}
 
   
 </style></head>
@@ -1155,7 +1167,7 @@ body{
     <button class="privBtn" data-privacy-key="friends" data-privacy-val="friend" onclick="setPrivacyClean(this,'friends','friend')">👥 Friend</button>
     <button class="privBtn" data-privacy-key="friends" data-privacy-val="private" onclick="setPrivacyClean(this,'friends','private')">🔒 Private</button>
     <button class="privBtn" data-privacy-key="friends" data-privacy-val="custom" onclick="setPrivacyClean(this,'friends','custom')">⚙️ Custom</button>
-  </>
+  </div>
   <div id="privMsg" style="font-size:12px;color:#2e7d32;text-align:center;margin-top:6px;display:none;">✅ Save ho gaya!</div>
 </div>
 
@@ -1447,7 +1459,10 @@ friend6Chat: "", // OPTION: dost 6 ka WhatsApp number (khali = chat button nahi)
 <div id="bellPanel" style="display:none;position:fixed;top:60px;right:10px;width:300px;max-height:400px;overflow:auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);border-radius:12px;z-index:9999;padding:10px"></div> 
 <a id="mH" href="#">Home</a><a id="mM" href="#items">Menu</a><a id="mO" href="#">Orders</a><a id="mC" href="#ftr">Contact</a>
 </nav></header>
-  <button onclick="location.href='customerlogin.html'" style="background:#7b1f;color:#fff;border:none;padding:12px 28px;border-radius:24px;font-weight:bold;font-size:15px;width:100%;">🔐 Customer Login</button>
+
+
+
+  <!-- Mere Dost --><button onclick="location.href='customerlogin.html'" style="display:none;background:#7b1f;color:#fff;..." ">🔐 Customer Login</button>
   
 
   
@@ -1491,7 +1506,7 @@ document.getElementById("loginCover").style.display="flex";
 
 
   
-<div id="worldBoxAll"></> 
+<div id="worldBoxAll"></div> 
 
   
 <section id="infobox" style="padding:0 20px"></section>
@@ -3210,7 +3225,8 @@ else{ alert("Logout ho gaya! 👋"); location.reload(); }
 
 <button type="button" id="clearAllFr" class="btn-clear-stylish"><span class="x">✕</span> Clear All Friends</button> 
   
-  <div class="pfList" id="pfFriendList" style="max-height:10px;overflow-y:auto;border:1px solid #f0dede;border-radius:2px;padding:1px;">
+  <div class="pfList" id="pfFriendList" style="max-height:300px; overflow-y:auto;border:1px solid #ffcc80;border-radius:12px; padding:8px; display:block;">
+    
     <!-- yahan Santosh / Karishma / Ayushi JS se aayenge -->
   </div>
 
@@ -5586,7 +5602,7 @@ html, body{
 
 <script src="header-photo-sync.js"></script>
 
-
+<script src="friends-popup.js"></script>
 
 <script>
 /* === LOADING FIX - sabse neeche paste karo === */
@@ -5652,6 +5668,22 @@ html, body{
 
 
 
+<script>
+/* Phone se 📱 symbol hatao - sirf number dikhega */
+(function(){
+  function fixPhone(){
+    var p = document.getElementById("pfPhone");
+    if(!p) return;
+    var t = p.textContent || "";
+    t = t.replace(/📱/g,"").replace(/📞/g,"").trim();
+    if(t && t !== p.textContent) p.textContent = t;
+  }
+  setTimeout(fixPhone, 500);
+  setTimeout(fixPhone, 1500);
+  setTimeout(fixPhone, 3000);
+  setInterval(fixPhone, 4000);
+})();
+</script>  
       
 
 
@@ -5672,6 +5704,12 @@ html, body{
   setInterval(fixPhone, 4000);
 })();
 </script>  
+
+
+
+
+
+  
 </body>
 </html>
   
