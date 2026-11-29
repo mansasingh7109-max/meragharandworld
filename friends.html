@@ -176,6 +176,15 @@ body{background:#fff8f0;color:#333}
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
 
+
+<script src="connect.js"></scrip>
+
+
+
+
+  
+<script src="login-lock.js"></script>
+
   
 <script>
 var FIREBASE_CONFIG = {
@@ -834,7 +843,28 @@ function hdrShowRecycle(){
   <header id="hdr"><a class="backbtn" href="index.html">← Back</a><div id="brand" style="text-align:center">👥 Mere Dost</div><div style="width:70px"></div>
   <div id="brand" style="text-align:center">👥 Mere Dost</div>
 <button id="bellBtn" style="background:none;border:none;font-size:22px;cursor:pointer;position:relative">🔔<span id="bellCount" style="display:none;position:absolute;top:-6px;right:-8px;background:red;color:#fff;font-size:11px;padding:1px 5px;border-radius:10px">0</span></button>
-<div id="bellPanel" style="display:none;position:fixed;top:60px;right:10px;width:300px;max-height:400px;overflow:auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);border-radius:12px;z-index:9999;padding:10px"></div></header>
+<div id="bellPanel" style="display:none;position:fixed;top:60px;right:10px;width:300px;max-height:400px;overflow:auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);border-radius:12px;z-index:9999;padding:10px"></div>
+  
+  
+  
+  
+  
+  
+  
+  
+
+<!-- 1. ORANGE PATTI - naam JS se aayega -->
+<div class="orange-patti">👥 <span id="topUserName"></span></div>
+
+<!-- 2. USER NAAM - ORANGE PATTI KE NEECHE -->
+<div class="user-box">
+  <img id="topUserPhoto" src="" alt="">
+  <span class="user-name" id="topUserName2"></span>
+  <div class="user-role">👑 Mera Profile</div>
+</div> 
+  
+  
+  </header>
 
 
 <!-- MERA PROFILE - index.html wala hi, friends.html me bhi dikhega -->
@@ -1324,18 +1354,14 @@ function setUpdateTime(m){ m.updatedAt = Date.now(); return m; }
 
 
 
-<script>
-(function(){
-  var u = new URLSearchParams(window.location.search);
-  var login = u.get("login") || localStorage.getItem("auth_uid") || localStorage.getItem("my_uid") || "KHAALI";
-  var owner = u.get("uid") || u.get("owner") || u.get("id") || "";
-  var box = document.createElement("div");
-  box.style.cssText = "position:fixed;top:0;left:0;right:0;background:#000;color:#fff;padding:10px;font-size:13px;z-index:99999;text-align:center";
-  box.innerHTML = " " + login + " <br>  " + owner + " <br>  " + window.location.search;
-  document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(box); });
-})();
-</script>
 
+
+
+
+
+
+
+  
 
   
 <script>
@@ -1474,10 +1500,106 @@ function setUpdateTime(m){ m.updatedAt = Date.now(); return m; }
     }
   }
   // Har 1 sec me check karo - agar button gayab hua to wapas bana do
-  setInterval(keepDostButton, 1000);
+  
   keepDostButton();
 })();
 </script>
+
+
+
+
+
+
+
+
+
+<script>
+// SAB USER KE LIYE NAAM + PHOTO - HARDCODED NAHI
+(function(){
+  try{
+    var p = JSON.parse(localStorage.getItem("customer_profile")||"{}");
+    var name = p.profileName || p.name || localStorage.getItem("customer_name") || "Mera Profile";
+    var photo = p.profilePhoto || p.photo || "";
+
+    var n1 = document.getElementById("topUserName");
+    var n2 = document.getElementById("topUserName2");
+    var img = document.getElementById("topUserPhoto");
+    if(n1) n1.textContent = name;
+    if(n2) n2.textContent = name;
+    if(img && photo) img.src = photo;
+    if(img && !photo) img.style.display = "none";
+  }catch(e){}
+})();
+</script>
+
+
+
+
+
+
+
+
+
+<!-- FIX: Friends.html ka Title + Hero - SIRF login wale ka naam - purana Santosh wala naam mat dikhao -->
+<script>
+(function(){
+  // 1. Login wali ID lo - Firebase Auth wali hi pakki hai
+  function getUid(){
+    try{
+      if(window.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid) return firebase.auth().currentUser.uid;
+    }catch(e){}
+    try{ return localStorage.getItem("auth_uid") || ""; }catch(e){ return ""; }
+  }
+  // 2. Naam 3 jagah lagao - Title, Header, Hero
+  function setMyName(nm){
+    if(!nm) return;
+    try{
+      // Tab ka naam - Santosh ke Dost -> Manisha ke Dost
+      document.title = nm + " ke Dost - Friend List";
+      // Upar wala header - Santosh singh - FRIENDS -> Manisha - FRIENDS
+      var all = document.querySelectorAll("h1,h2,div,span,header *");
+      for(var i=0;i<all.length;i++){
+        var el = all[i];
+        if(el.children.length > 0) continue;
+        var t = (el.textContent || "").trim();
+        if(t.indexOf("- FRIENDS") !== -1){
+          el.textContent = nm + " - FRIENDS";
+        }
+      }
+      // Orange hero wala bada naam - Santosh singh -> Manisha
+      var hero = document.getElementById("hero") || document.querySelector("[id*='hero']");
+      if(hero){
+        var h1 = hero.querySelector("h1,h2");
+        if(h1) h1.textContent = "👥 " + nm;
+      }
+      // Purana chipka naam bhi sahi kar do, warna wapas Santosh aa jayega
+      try{ localStorage.setItem("customer_name", nm); }catch(e){}
+    }catch(e){}
+  }
+  // 3. Naam kahan se lo - pehle Firebase ke customer_profiles/<apni ID> se, phir Gmail wale naam se
+  function loadMyName(){
+    var uid = getUid();
+    var gName = "";
+    try{ gName = (window.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.displayName) || ""; }catch(e){}
+    if(uid && window._fbDb){
+      try{
+        window._fbDb.ref("customer_profiles/" + uid).once("value").then(function(s){
+          var P = s.val() || {};
+          var nm = P.profileName || P.name || gName || "";
+          if(nm) setMyName(nm);
+        }).catch(function(){ if(gName) setMyName(gName); });
+        return;
+      }catch(e){}
+    }
+    if(gName) setMyName(gName);
+  }
+  loadMyName();
+  // Purana wala title dobara Santosh na kar de, isliye 2 second baad phir se apna naam lagao
+  setTimeout(loadMyName, 2000);
+  setTimeout(loadMyName, 4000);
+})();
+</script>
+
   
 </body>
 </html>
