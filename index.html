@@ -5709,9 +5709,6 @@ html, body{
 
 
 
-
-
-
 <script>
 /* DIRECT FIX - World me ek naam 3 baar nahi dikhega - index.html me hi */
 (function(){
@@ -5784,10 +5781,150 @@ html, body{
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+</script>  
+
+
+
+
+
+<style>
+/* Dono button hamesha paas-paas, ek saath dikhenge - koi gayab nahi hoga */
+#frPopupAll, #frPopupClear{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  flex:1 !important;
+}
+#frPopupAll{ display:block !important; }
+#frPopupClear{ display:block !important; }
+</style>
+<script>
+/* Dono button wapis - All + Clear hamesha paas me */
+(function(){
+  function fixBothBtns(){
+    var allBtn = document.getElementById("frPopupAll");
+    var clrBtn = document.getElementById("frPopupClear");
+    if(allBtn){
+      allBtn.style.display = "block";
+      allBtn.style.visibility = "visible";
+      // Text hamesha wapis asli wala - badla hua text nahi rahega
+      if(allBtn.textContent.indexOf("All Friends") === -1) allBtn.textContent = "✓ All Friends";
+    }
+    if(clrBtn){
+      clrBtn.style.display = "block";
+      clrBtn.style.visibility = "visible";
+      if(clrBtn.textContent.indexOf("Clear") === -1) clrBtn.textContent = "✕ Clear All Friends";
+    }
+    // Dono ke parent ko flex karo - taaki paas-paas me aayen
+    if(allBtn && allBtn.parentElement){
+      allBtn.parentElement.style.display = "flex";
+      allBtn.parentElement.style.gap = "10px";
+    }
+  }
+
+  // All / Clear ka kaam - bina text badle
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("#frPopupAll, #frPopupClear") : null;
+    if(!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    var isAll = btn.id === "frPopupAll";
+    var chks = document.querySelectorAll("#frPopupList input[type=checkbox]");
+    if(!chks.length) chks = document.querySelectorAll("#frPopup input[type=checkbox]");
+    chks.forEach(function(c){
+      c.checked = isAll;
+      try{ c.dispatchEvent(new Event("change", {bubbles:true})); }catch(err){}
+    });
+    document.querySelectorAll(".pfFrChk, .inboxFrChk").forEach(function(c){ c.checked = isAll; });
+    // Text mat badlo - dono button waise hi rahenge
+    fixBothBtns();
+  }, true);
+
+  setInterval(fixBothBtns, 1000);
+  document.addEventListener("click", function(){ setTimeout(fixBothBtns, 200); });
+})();
 </script>
 
 
 
+
+
+
+
+<script>
+/* DIRECT FIX - Profile Box Naam + Photo Loading pe nahi atkega */
+(function(){
+  function fixNamePhoto(){
+    try{
+      // 1. NAAM - Loading ho to Local se bhar do
+      var n = document.getElementById("pfName");
+      if(n){
+        var t = (n.textContent || "").trim();
+        if(t === "" || t.indexOf("Loading") !== -1 || t.indexOf("load ho raha") !== -1){
+          var nm = "";
+          try{
+            nm = localStorage.getItem("customer_name") || "";
+            if(!nm){
+              var p = JSON.parse(localStorage.getItem("customer_profile") || "null");
+              if(p) nm = p.profileName || p.name || "";
+            }
+            if(!nm){
+              var l = JSON.parse(localStorage.getItem("customer_login") || "null");
+              if(l) nm = l.name || "";
+            }
+          }catch(e){}
+          if(nm) n.textContent = nm;
+          else n.textContent = ""; // Naam nahi hai to khaali - Loading pe nahi atkega
+        }
+      }
+
+      // 2. PHOTO - Tooti / Loading photo ko sahi karo
+      var boxes = document.querySelectorAll("#pfPhotoBox2, #pfPhotoBox, #headerPhotoBox");
+      boxes.forEach(function(box){
+        var img = box.querySelector("img");
+        var photo = "";
+        try{ photo = localStorage.getItem("customer_photo") || ""; }catch(e){}
+        if(!photo){
+          try{
+            var p2 = JSON.parse(localStorage.getItem("customer_profile") || "null");
+            if(p2) photo = p2.profilePhoto || p2.photo || "";
+          }catch(e){}
+        }
+        if(img){
+          // Img ka src khaali / toota hai to sahi photo lagao, nahi to 👤 dikhao
+          if(!img.getAttribute("src") && photo){
+            img.src = photo;
+          }
+          img.onerror = function(){
+            img.remove();
+            if(!box.textContent.trim()) box.textContent = "👤";
+          };
+        } else {
+          // Img hi nahi hai, aur photo hai to laga do
+          if(photo && !box.querySelector("img")){
+            box.textContent = "";
+            var ni = document.createElement("img");
+            ni.src = photo;
+            ni.style.width = "100%"; ni.style.height = "100%"; ni.style.objectFit = "cover"; ni.style.display = "block";
+            ni.onerror = function(){ ni.remove(); box.textContent = "👤"; };
+            box.appendChild(ni);
+          }
+        }
+      });
+    }catch(e){}
+  }
+
+  function start(){
+    fixNamePhoto();
+    setTimeout(fixNamePhoto, 1000);
+    setTimeout(fixNamePhoto, 2500);
+    setInterval(fixNamePhoto, 3000);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
 
 </body>
 </html>
