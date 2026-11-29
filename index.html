@@ -6133,6 +6133,57 @@ html, body{
 
 
 
+<script>
+// MANISHA OUTSIDE FIX - Bahar wali Manisha ko Green FRIENDS box ke andar le aao
+(function(){
+  function fixManisha(){
+    var box = document.getElementById("acceptedSlide");
+    if(!box) return;
+    // 1. Bahar wali Manisha dhoondho - jo acceptedSlide ke bahar hai
+    var all = document.querySelectorAll("div");
+    var outside = null;
+    all.forEach(function(d){
+      var t = (d.textContent||"").trim();
+      // Ye wala card hai - Manisha + Friend + Tap karo, aur acceptedSlide ke andar nahi hai
+      if(t.indexOf("Manisha")!==-1 && t.indexOf("Tap karo")!==-1){
+        if(!box.contains(d) && d !== box && d.parentElement !== box){
+          // Sabse chhota wala box lo - bada wala parent nahi
+          if(!outside || d.offsetWidth < outside.offsetWidth) outside = d;
+        }
+      }
+    });
+    if(!outside) return;
+    // 2. Uske andar ka photo + naam nikalo
+    var img = outside.querySelector("img");
+    var photo = img ? img.src : "";
+    // 3. Andar wali style me naya card banao - jaise Santosh / Karishma / Ayushi hai
+    var card = document.createElement("div");
+    card.setAttribute("data-uid", "manisha-outside");
+    card.style.cssText = "min-width:110px;max-width:110px;background:#fff;border-radius:12px;padding:8px;text-align:center;flex-shrink:0;";
+    var ph = photo ? '<img src="'+photo+'" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">' : '<div style="width:60px;height:60px;border-radius:50%;background:#ffe0b2;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto;">👤</div>';
+    card.innerHTML = ph + '<div style="font-size:13px;font-weight:bold;margin-top:4px;">Manisha</div><div style="font-size:11px;color:#4caf50;">✅ Accepted</div><button onclick="location.href=\'chat-box.html\'" style="background:#25D366;color:#fff;border:none;padding:6px 12px;border-radius:999px;font-weight:bold;margin-top:4px;">💬 Chat</button>';
+    // 4. Andar daalo - sabse aage
+    box.insertBefore(card, box.firstChild);
+    // 5. Bahar wali ko chhupao - delete mat karo, sirf hide karo
+    outside.style.display = "none";
+    // 6. Green box ko andar band karo - phir bahar nahi niklega
+    box.style.display = "flex";
+    box.style.overflowX = "auto";
+    box.style.width = "100%";
+    box.style.maxWidth = "100%";
+    if(box.parentElement){
+      box.parentElement.style.overflow = "hidden";
+      box.parentElement.style.maxWidth = "100%";
+    }
+  }
+  setTimeout(fixManisha, 1500);
+  setTimeout(fixManisha, 3000);
+})();
+</script>
+
+
+
+
 </body>
 </html>
   
