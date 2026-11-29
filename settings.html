@@ -443,4 +443,35 @@ function setUpdateTime(m){ m.updatedAt = Date.now(); return m; }
   
 
 <script src="friends-tabs.js"></script>  
+
+
+
+<!-- DOST MENU BUTTON - HAMESHA RAHEGA -->
+<script>
+(function(){
+  function keepDostButton(){
+    var btn = document.getElementById('dostMenuAlwaysBtn');
+    if(btn) return; // pehle se hai to dobara mat banao
+
+    var b = document.createElement('button');
+    b.id = 'dostMenuAlwaysBtn';
+    b.innerHTML = '☰ Dost Menu — Accepted / Request / Sent / Block / World';
+    b.onclick = function(){ if(window.openDostMenu) openDostMenu(); };
+    b.style.cssText = 'position:sticky;top:0;z-index:999;width:92%;margin:10px auto;display:block;background:#e65100;color:#fff;border:none;padding:13px;border-radius:25px;font-weight:bold;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer';
+
+    // Manisha wale profile box ke turant baad chipka do, taaki hamesha upar dikhe
+    var profileBox = document.querySelector('header');
+    if(profileBox && profileBox.parentNode){
+      profileBox.parentNode.insertBefore(b, profileBox.nextSibling);
+    } else {
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+  }
+  // Har 1 sec me check karo - agar button gayab hua to wapas bana do
+  setInterval(keepDostButton, 1000);
+  keepDostButton();
+})();
+</script>
+
+  
 </body></html>
