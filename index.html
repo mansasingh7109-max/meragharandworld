@@ -452,6 +452,72 @@ button{
 
 
 
+
+
+
+
+
+/* ===== MERA GHAR AND WORLD - Album ke neeche, Stylish Footer - STYLE CODE ===== */
+:root{
+  --mgw-size: 15px; /* BADLO: Text ka size - 15 ko 16, 17, 18 kar do */
+  --mgw-pos: center; /* BADLO: center / left / right - Footer kaha dikhega */
+  --mgw-radius: 20px; /* BADLO: Golai - 20 ko kam-zyada kar do */
+--mgw-bg1:#1b5e;
+--mgw-bg2:#2e7d32;
+--mgw-bg3:#66bb6a;
+  --mgw-gold: #ffd700; /* Gold Line */
+  --mgw-text: #fff8e1; /* Text Colour */
+}
+#pfTitleBottom{
+  margin:14px 10px 10px 10px;
+  padding:0;
+  border-radius:var(--mgw-radius);
+  overflow:hidden;
+  background:linear-gradient(135deg,var(--mgw-bg1) 0%,var(--mgw-bg2) 45%,var(--mgw-bg3) 100%);
+  box-shadow:0 8px 22px rgba(78,52,46,.35);
+  border:1px solid #ffcc80;
+  text-align:var(--mgw-pos);
+}
+.mgw-line-top, .mgw-line-bottom{
+  height:3px;
+  background:linear-gradient(to right,transparent,var(--mgw-gold),#fff3c4,var(--mgw-gold),transparent);
+}
+.mgw-inner{ padding:14px 12px 12px 12px; text-align:center; }
+.mgw-thin-row{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.mgw-thin-row span.line{
+  flex:1; height:1px; display:block;
+  background:linear-gradient(to right,transparent,var(--mgw-gold));
+}
+.mgw-thin-row span.line.right{
+  background:linear-gradient(to left,transparent,var(--mgw-gold));
+}
+.mgw-diamond{ color:var(--mgw-gold); font-size:11px; letter-spacing:4px; }
+.mgw-home{ font-size:22px; margin-top:4px; }
+.mgw-title{
+  font-size:var(--mgw-size);
+  font-weight:900; letter-spacing:2.5px; color:var(--mgw-text);
+  text-transform:uppercase; margin-top:2px;
+  text-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+.mgw-sub-row{
+  display:flex; align-items:center; justify-content:center; gap:8px; margin-top:7px;
+}
+.mgw-sub-row span.line{
+  flex:1; height:1px; display:block;
+  background:linear-gradient(to right,transparent,#ffcc80);
+}
+.mgw-sub-row span.line.right{
+  background:linear-gradient(to left,transparent,#ffcc80);
+}
+.mgw-sub{ font-size:10px; color:#ffe0b2; letter-spacing:2px; white-space:nowrap; }
+.mgw-pills{ display:flex; justify-content:center; gap:6px; margin-top:9px; }
+.mgw-pills span{
+  background:rgba(255,255,255,.18); color:#fff; font-size:11px;
+  padding:4px 10px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.25);
+}   
    
 </style>
 <script>
@@ -1180,6 +1246,44 @@ body{
   transform: none !important;
 }
 
+
+
+
+
+
+
+
+/* MERA GHAR AND WORLD Footer - GLOW Wala - STYLE me lagana hai, SCRIPT me nahi */
+:root{
+  --mgw-size: 16px; /* BADLO: 16 ko 18 kar do to bada hoga */
+  --mgw-pos: center; /* BADLO: center / left / right */
+  --mgw-radius: 16px;
+}
+#pfTitleBottom{
+  margin:14px 10px 10px 10px;
+  padding:14px 12px;
+  text-align:var(--mgw-pos);
+  background:#2b1a12;
+  border-radius:var(--mgw-radius);
+  box-shadow:0 0 18px rgba(255,193,7,.4);
+  border:1px solid #ffcc80;
+  overflow:hidden;
+}
+.mgw-line-top, .mgw-line-bottom{
+  height:2px;
+  background:linear-gradient(to right,transparent,#ffd700,transparent);
+}
+.mgw-inner{ padding:6px 0; text-align:center; }
+.mgw-diamond{ color:#ffcc80; font-size:11px; letter-spacing:4px; }
+.mgw-home{ font-size:22px; margin-top:4px; }
+.mgw-title{
+  font-size:var(--mgw-size);
+  font-weight:900; letter-spacing:2.5px; color:#ffd700;
+  text-transform:uppercase; margin-top:4px;
+  text-shadow:0 0 10px #ffd700, 0 0 20px #ff9800;
+}
+
+  
   
 </style>
   
@@ -3572,10 +3676,38 @@ setTimeout(function(){
 
 
 
+
+
+
+
+
+
   
   
+<!-- Mere Dost --><button onclick="location.href='timedatalist.html'" style="display:none;">📅 Timeline Dekho</button>
+
+
+
+
+
+
+
+<div id="pfTitleBottom" style="margin:14px 10px;text-align:center;">
+  <span style="display:inline-block;background:linear-gradient(135deg,#8a4b,#4DD0E1);color:#FFF176;font-size:14px;font-weight:800;letter-spacing:1.5px;padding:10px 22px;border-radius:999px;box-shadow:0 6px 16px rgba(230,81,0,.35);">🏠 ✦ Mera Ghar And World ✦</span>
+</div>
+
   
-<button onclick="location.href='timedatalist.html'" style="background:#2196F3;color:#fff;border:none;padding:12px 28px;border-radius:24px;font-weight:bold;font-size:15px;width:100%;">📅 Timeline Dekho</button>
+
+  
+
+
+
+
+
+
+
+
+
 
 
 
@@ -6000,56 +6132,6 @@ html, body{
 
 
 
-
-
-
-
-
-
-
-
-
-
-<style>
-/* FRIENDS BOX - Half katna band + Poora dikhega */
-#friendsBox, .friendsBox, [id*="Friends"]{ overflow:visible !important; max-width:100% !important; }
-#acceptedSlide{ display:flex !important; gap:10px !important; overflow-x:auto !important; overflow-y:hidden !important; padding:6px !important; max-width:100% !important; width:100% !important; box-sizing:border-box !important; flex-wrap:nowrap !important; }
-#acceptedSlide > div{ flex-shrink:0 !important; min-width:110px !important; max-width:110px !important; }
-</style>
-<script>
-// FRIENDS FIX - Extra friend gayab nahi hoga, naam se dedupe band
-setTimeout(function(){
-  // 1. Jo bhi dost chhupaye gaye hai, unko wapas dikhao
-  var box = document.getElementById("acceptedSlide");
-  if(!box) return;
-  // Agar box me 3 se kam hai aur World me zyada hai, to World wali list se extra wala bhi la do
-  var worldCards = document.querySelectorAll("#worldSlide > div, #worldFriends > div");
-  var seen = {};
-  box.querySelectorAll("div").forEach(function(d){ var t=(d.textContent||"").trim(); if(t) seen[t]=1; });
-  // 2. Box ko poora dikhao - aadha katna band
-  box.style.overflowX = "auto";
-  box.style.width = "100%";
-  box.style.maxWidth = "100%";
-  // 3. Agar abhi bhi 3 hi hai, to Local se bacha hua dost bhi jod do - naam se nahi, UID se
-  try{
-    var fr = JSON.parse(localStorage.getItem("fr_myfriends")||"[]");
-    var inBox = box.textContent||"";
-    fr.forEach(function(f){
-      var nm = typeof f==="string" ? f : (f.name||"Friend");
-      var uid = (typeof f==="object" && (f.uid||f._uid)) ? (f.uid||f._uid) : nm;
-      // UID check - naam same ho to bhi alag UID wala dikhega
-      if(box.querySelector('[data-uid="'+uid+'"]')) return;
-      if(inBox.indexOf(nm)!==-1 && !uid) return;
-      var ph = (typeof f==="object" && (f.photoUrl||f.photo)) ? '<img src="'+(f.photoUrl||f.photo)+'" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">' : '<div style="width:60px;height:60px;border-radius:50%;background:#ffe0b2;display:flex;align-items:center;justify-content:center;font-size:30px;">👤</div>';
-      var d = document.createElement("div");
-      d.setAttribute("data-uid", uid);
-      d.style.cssText = "min-width:110px;max-width:110px;background:#fff;border-radius:12px;padding:8px;text-align:center;flex-shrink:0;";
-      d.innerHTML = ph + '<div style="font-size:13px;font-weight:bold;margin-top:4px;">'+nm+'</div><div style="font-size:11px;color:#4caf50;">✅ Accepted</div><button style="background:#25D366;color:#fff;border:none;padding:6px 12px;border-radius:999px;font-weight:bold;margin-top:4px;">💬 Chat</button>';
-      box.appendChild(d);
-    });
-  }catch(e){}
-}, 2500);
-</script>
 
 </body>
 </html>
