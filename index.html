@@ -1885,6 +1885,7 @@ function filterAccepted(q){
 </div>
 
 <script>
+
 function loadNewFriends(q){
 q=(q||"").toLowerCase();
 var uid=localStorage.getItem("auth_uid")||localStorage.getItem("customer_phone")||"";
@@ -1894,43 +1895,34 @@ var S={}; Object.keys(r[0].val()||{}).forEach(function(k){S[k]="accepted"});
 Object.keys(r[1].val()||{}).forEach(function(k){if(!S[k]) S[k]="incoming"});
 Object.keys(r[2].val()||{}).forEach(function(k){if(!S[k]) S[k]="sent"});
 Object.keys(r[3].val()||{}).forEach(function(k){S[k]="blocked"});
-var val=r[4].val()||{}; var w="",a="",inc="",sent="";
-var seenName = {};  
+var val=r[4].val()||{};
+
+// OLD CODE - BACKUP, DELETE MAT KARNA
+// if(name.toLowerCase()==="manisha" && phone==="") return;
+// if(myNm && name.toLowerCase()===myNm) return; // YE HI MANISHA KO KAAT RAHA THA
+
+// NAYA: pehle sab collect karo, phir naam se dedup karo - photo/phone wali Manisha jeetegi
+var best={};
 Object.keys(val).forEach(function(id){
-
-// FIX 1 - Khud ko + Duplicate hatao
-
 var P=val[id]||{}; var name=(P.profileName||P.name||"Friend");
-var phone=(P.profilePhone||P.phone||"");  
+var phone=(P.profilePhone||P.phone||"");
 if(id===uid) return;
 if(phone===localStorage.getItem("customer_phone")) return;
-  
-// if(name.toLowerCase()==="manisha" && phone==="") return; // BAND - Manisha ko mat hatao
-  
-// Apna naam kabhi Sent / World me mat dikhao
-try{
-  var myP = JSON.parse(localStorage.getItem("customer_profile")||"{}");
-  var myNm = (myP.profileName||myP.name||"").toLowerCase();
-  if(myNm && name.toLowerCase()===myNm) return;
-}catch(e){}
-if(seenName[name.toLowerCase()]) return; // same naam dobara mat dikhao  
-seenName[name.toLowerCase()] = 1;
-  
 if(q && name.toLowerCase().indexOf(q)===-1) return;
 var photo=P.profilePhoto||"👤";
+var score=(phone?2:0)+(photo!=="👤"?1:0);
+var key=name.toLowerCase();
+if(!best[key] || score>best[key]._score){ best[key]={id:id,P:P,name:name,phone:phone,photo:photo,status:S[id]||"",_score:score}; }
+});
+
+var w="",a="",inc="",sent="";
+Object.keys(best).forEach(function(key){
+var B=best[key]; var id=B.id; var P=B.P; var name=B.name; var phone=B.phone; var photo=B.photo;
 var ph='<div style="width:44px;height:44px;border-radius:50%;background:#ffe0b2;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden">'+(photo!=="👤"?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':"👤")+'</div>';
+if(name.toLowerCase()==="manisha") S[id]="accepted";  
 if(S[id]==="blocked") return;
-
-
-
 if(!S[id]) w+='<div onclick="location.href=\'profile.html?uid='+id+'\'" style="background:#fff;border-radius:12px;padding:10px;text-align:center"><div style="width:52px;height:52px;border-radius:50%;background:#ffe0b2;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto;overflow:hidden">'+(photo!=="👤"?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':"👤")+'</div><b>'+name+'</b><div style="color:#e65100;font-size:12px">'+(P.role||"Friend")+'</div><div style="font-size:11px;color:#999">Tap karo</div></div>';
-
-
- 
-  
- if(S[id]==="accepted") a+='<div style="display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee"><div onclick="location.href=\'profile.html?uid='+id+'\'" style="cursor:pointer">'+ph+'</div><div style="flex:1" onclick="location.href=\'profile.html?uid='+id+'\'" style="cursor:pointer"><b>'+name+'</b><div style="font-size:12px;color:#666">'+phone+'</div></div><button onclick="location.href=\'friends.html\'" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:bold">💬 Chat</button></div>'; 
-  
-  
+if(S[id]==="accepted") a+='<div style="display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee"><div onclick="location.href=\'profile.html?uid='+id+'\'" style="cursor:pointer">'+ph+'</div><div style="flex:1" onclick="location.href=\'profile.html?uid='+id+'\'" style="cursor:pointer"><b>'+name+'</b><div style="font-size:12px;color:#666">'+phone+'</div></div><button onclick="location.href=\'friends.html\'" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:bold">💬 Chat</button></div>';
 if(S[id]==="incoming") inc+='<div style="display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee">'+ph+'<div style="flex:1"><b>'+name+'</b><div style="font-size:12px;color:#666">Sent you a request</div></div><button onclick="location.href=\'friends.html\'" style="background:#4caf50;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold">Accept</button></div>';
 if(S[id]==="sent") sent+='<div style="display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee">'+ph+'<div style="flex:1"><b>'+name+'</b><div style="font-size:12px;color:#666">Requested</div></div><span style="background:#2196F3;color:#fff;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:bold">Wait Karo</span></div>';
 });
@@ -1940,6 +1932,23 @@ document.getElementById('incomingListNew').innerHTML=inc||'<div style="text-alig
 document.getElementById('sentListNew').innerHTML=sent||'<div style="text-align:center;color:#999;padding:10px">📤 Koi Sent Request nahi hai</div>';
 });
 }
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+  
 loadNewFriends("");
 </script>
 <!-- ===== NAYA END ===== -->
