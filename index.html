@@ -5706,49 +5706,62 @@ html, body{
 </script>  
 
 
+
+
+
+
+
+
 <script>
-
-/* world-dedup-fix.js - Ek hi naam 3 baar nahi dikhega, photo wali 1 hi rahegi */
+/* DIRECT FIX - World me ek naam 3 baar nahi dikhega - index.html me hi */
 (function(){
-  "use strict";
-
-  function dedupWorld(){
+  function dedup(){
     try{
-      // World Friends wale sab card dhoondho
-      var cards = document.querySelectorAll("#worldList > div, #worldFriends > div, .worldCard, [id*=world] .fcard");
-      if(!cards.length){
-        // Agar ID nahi mili to World Friends ke neeche wale sab card
-        var all = document.querySelectorAll("div");
-        var tmp = [];
-        all.forEach(function(d){
-          var t = (d.textContent || "");
-          if(t.indexOf("Profile Dekho") !== -1 && d.querySelector("img")) tmp.push(d);
-        });
-        cards = tmp;
+      // 1. World Friends wala section dhoondho
+      var worldSec = null;
+      var all = document.querySelectorAll("div, section");
+      for(var i=0;i<all.length;i++){
+        var t = (all[i].textContent||"");
+        if(t.indexOf("World Friends")!==-1 && t.indexOf("Profile Dekho")!==-1){
+          worldSec = all[i];
+          break;
+        }
       }
-      var seen = {}; // naam -> pehle wala card
-      cards.forEach(function(card){
-        // Card ka naam nikalo
-        var nameEl = card.querySelector("b, .fn, .name, div");
+      if(!worldSec) worldSec = document.body;
+
+      // 2. Usme Profile Dekho wale sab button dhoondho - har button = 1 card
+      var btns = worldSec.querySelectorAll("button");
+      var seen = {};
+      btns.forEach(function(btn){
+        if((btn.textContent||"").indexOf("Profile Dekho")===-1) return;
+        // Button ka card = uska parent div, 3 level upar tak jao
+        var card = btn;
+        for(var k=0;k<4;k++){ if(card.parentElement) card = card.parentElement; }
+        // Card ka naam = card ke andar pehla <b> ya pehli line
         var nm = "";
-        // Profile Dekho wale button se pehle wala text hi naam hai
-        var txt = (card.textContent || "").replace("Profile Dekho","").trim().toLowerCase();
-        // Sirf pehli line hi naam hai
-        nm = txt.split("\n")[0].trim();
+        var b = card.querySelector("b");
+        if(b) nm = (b.textContent||"").trim().toLowerCase();
+        if(!nm){
+          nm = (card.textContent||"").replace("Profile Dekho","").trim().toLowerCase().split("\n")[0];
+        }
         if(!nm || nm.length > 30) return;
+        // Manisha / Karishma / Ayushi sabke liye kaam karega
         if(!seen[nm]){
           seen[nm] = card;
+          card.style.display = ""; // Pehli wali dikhegi
         } else {
-          // Pehle se ye naam aa chuka hai - duplicate hai
+          // Duplicate hai - isko pakka chhupao
           var oldCard = seen[nm];
-          var oldHasPhoto = oldCard.querySelector("img") && oldCard.querySelector("img").getAttribute("src");
-          var newHasPhoto = card.querySelector("img") && card.querySelector("img").getAttribute("src");
-          // Naye wale me photo hai aur purane me nahi - to purane ko hatao, naye ko rakho
-          if(newHasPhoto && !oldHasPhoto){
+          var oldImg = oldCard.querySelector("img");
+          var newImg = card.querySelector("img");
+          var oldHas = oldImg && oldImg.getAttribute("src");
+          var newHas = newImg && newImg.getAttribute("src");
+          if(newHas && !oldHas){
+            // Naye me photo hai, purane me nahi - purane ko chhupao, naye ko rakho
             oldCard.style.display = "none";
             seen[nm] = card;
+            card.style.display = "";
           } else {
-            // Naya wala duplicate hai, isko hatao
             card.style.display = "none";
           }
         }
@@ -5756,16 +5769,26 @@ html, body{
     }catch(e){}
   }
 
+  // Har baar World dobara bane, turant dobara chalega - isliye ab wapis nahi aayega
   function start(){
-    dedupWorld();
-    setTimeout(dedupWorld, 1500);
-    setTimeout(dedupWorld, 3000);
-    setInterval(dedupWorld, 4000); // World dobara bane to bhi duplicate nahi aayega
+    dedup();
+    setTimeout(dedup, 1000);
+    setTimeout(dedup, 2500);
+    setInterval(dedup, 2000);
+    try{
+      var obs = new MutationObserver(function(){ dedup(); });
+      obs.observe(document.body, {childList:true, subtree:true});
+      setTimeout(function(){ obs.disconnect(); }, 20000);
+    }catch(e){}
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
 </script>
+
+
+
+
 </body>
 </html>
   
