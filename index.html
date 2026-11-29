@@ -5706,10 +5706,66 @@ html, body{
 </script>  
 
 
+<script>
 
+/* world-dedup-fix.js - Ek hi naam 3 baar nahi dikhega, photo wali 1 hi rahegi */
+(function(){
+  "use strict";
 
+  function dedupWorld(){
+    try{
+      // World Friends wale sab card dhoondho
+      var cards = document.querySelectorAll("#worldList > div, #worldFriends > div, .worldCard, [id*=world] .fcard");
+      if(!cards.length){
+        // Agar ID nahi mili to World Friends ke neeche wale sab card
+        var all = document.querySelectorAll("div");
+        var tmp = [];
+        all.forEach(function(d){
+          var t = (d.textContent || "");
+          if(t.indexOf("Profile Dekho") !== -1 && d.querySelector("img")) tmp.push(d);
+        });
+        cards = tmp;
+      }
+      var seen = {}; // naam -> pehle wala card
+      cards.forEach(function(card){
+        // Card ka naam nikalo
+        var nameEl = card.querySelector("b, .fn, .name, div");
+        var nm = "";
+        // Profile Dekho wale button se pehle wala text hi naam hai
+        var txt = (card.textContent || "").replace("Profile Dekho","").trim().toLowerCase();
+        // Sirf pehli line hi naam hai
+        nm = txt.split("\n")[0].trim();
+        if(!nm || nm.length > 30) return;
+        if(!seen[nm]){
+          seen[nm] = card;
+        } else {
+          // Pehle se ye naam aa chuka hai - duplicate hai
+          var oldCard = seen[nm];
+          var oldHasPhoto = oldCard.querySelector("img") && oldCard.querySelector("img").getAttribute("src");
+          var newHasPhoto = card.querySelector("img") && card.querySelector("img").getAttribute("src");
+          // Naye wale me photo hai aur purane me nahi - to purane ko hatao, naye ko rakho
+          if(newHasPhoto && !oldHasPhoto){
+            oldCard.style.display = "none";
+            seen[nm] = card;
+          } else {
+            // Naya wala duplicate hai, isko hatao
+            card.style.display = "none";
+          }
+        }
+      });
+    }catch(e){}
+  }
 
-  
+  function start(){
+    dedupWorld();
+    setTimeout(dedupWorld, 1500);
+    setTimeout(dedupWorld, 3000);
+    setInterval(dedupWorld, 4000); // World dobara bane to bhi duplicate nahi aayega
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
 </body>
 </html>
   
