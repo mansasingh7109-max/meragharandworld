@@ -1027,8 +1027,27 @@ body{ overflow-x:hidden !important; }
 <a href="#" onclick="return checkLogin('friends.html')" style="background:#25D366;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:20px;font-size:14px;">👥 Friends</a>
 <a href="#" onclick="return checkLogin('profile.html')" style="background:#2196F3;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:20px;font-size:14px;">👤 Profile</a>
 
- 
-<a href="#" onclick="return checkLogin('editprofile.html')" style="background:#FF9800;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:20px;font-size:14px;">✏️ Edit</a>
+
+
+
+
+
+
+
+
+  
+  
+<!-- Mere Dost --><a href="#" onclick="return checkLogin('editprofile.html')"style="display:none ">✏️ Edit</a>
+
+
+
+
+
+
+
+  
+
+  
 <a href="#" onclick="return checkLogin('album.html')" style="background:#9C27B0;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:20px;font-size:14px;">📸 Album</a>
 <a href="#" onclick="return checkLogin('timedatalist.html')" style="background:#E91E63;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:20px;font-size:14px;">📅 Timeline</a>
 </div>
@@ -3235,9 +3254,42 @@ else{ alert("Logout ho gaya! 👋"); location.reload(); }
 <textarea id="pfMsgText2" placeholder="Message likho... (ek saath sabko jayega)"></textarea>
   
   <button class="pfBtn" style="background:#25D366" onclick="pfSendMsg()">📩 Inbox Me Bhejo</button>
-  <button class="pfBtn" style="background:#e65100;width:auto;padding:10px 22px;margin:10px auto;display:block" onclick="location.href='editprofile.html'">✏️ Mera Profile Edit Karo</button>
+
+
+
+
+
+
+  
+  
+  <!-- Mere Dost --><button class="pfBtn"style="display:none  " onclick="location.href='editprofile.html'">✏️ Meraa Profile Edit Karo</button>
+ 
+  
+  
+  
+  
+  
   <button class="pfBtn" style="background:#f44336" onclick="doLogout()">🚪 Logout</button>
-  <button class="pfBtn" style="background:#7b1fa2" onclick="pfPreview()">👁️ Preview Dekho (full data)</button>
+
+
+
+
+
+
+
+  
+
+
+  
+ <!-- Mere Dost --><button class="pfBtn" style="display:none;"pfPreview()">👁️ Preview Dekho (full data)</button>
+
+
+
+
+
+
+
+  
 </div>
 
 
