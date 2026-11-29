@@ -176,7 +176,6 @@ body{background:#fff8f0;color:#333}
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
 
-
   
 <script>
 var FIREBASE_CONFIG = {
@@ -233,7 +232,7 @@ function showMyName(){
   if(!_fbDb) return;
   _fbDb.ref("customer_profiles/"+uid).once("value").then(function(s){
     var P=s.val()||{}; var n=P.profileName||P.name||P.customer_name||"";
-    if(n){ b.textContent="👥 "+n+" ke Dost"; document.title=n+" ke Dost - Friend List"; var h=document.querySelector("#hero h1"); if(h) h.textContent="👥 "+n+" ki Duniya"; }
+    if(n){ b.textContent="👥 "+n+" - FRIENDS"; document.title=n+" ke Dost - Friend List"; var h=document.querySelector("#hero h1"); if(h) h.textContent="👥 "+n+" "; }
     else b.textContent="👥 Mere Dost";
   }).catch(function(){ b.textContent="👥 Mere Dost"; });
 }
@@ -846,7 +845,7 @@ function hdrShowRecycle(){
     <div id="myPfPhone" style="font-size:14px;color:#e65100;"></div>
     <div style="font-size:12px;color:#999;">Mera Profile</div>
   </div>
-  <a href="index.html" style="background:#e65100;color:#fff;padding:8px 14px;border-radius:20px;text-decoration:none;font-size:13px;font-weight:bold;">✏️ Edit</a>
+  <a href="index.html" style="background:#e65100;color:#fff;padding:8px 14px;border-radius:20px;text-decoration:none;font-size:13px;font-weight:bold;"> Home</a>
 </div>
 <script>
 try{
@@ -866,7 +865,7 @@ try{
 
   
 <div class="topmenu" style="position:sticky;top:52px;z-index:9;background:#fff;padding:8px 6px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.1)"><button style="background:#4caf50;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="goSec('myFriendsSec',this)">💚 Accepted</button><button style="background:#ff9800;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="goSec('incomingSec',this)">📩 Request Aayi</button><button style="background:#2196F3;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="goSec('sentSec',this)">📤 Sent</button><button style="background:#f44336;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="goSec('blockSec',this)">🔴 Block</button><button style="background:#7b1fa2;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="goSec('worldSec',this)">🌍 World</button><button style="background:#000;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="location.href='settings.html'">⚙️ Settings</button><button style="background:#e65100;color:#fff;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0" onclick="location.href='index.html'">🏠 Home</button></div>
-<div id="hero"><h1>👥 Doston ki Duniya</h1><p>Systematic Flow - Photo Fix</p></div>
+<div id="hero"><h1>👥 Doston </h1><p></p></div>
 <div class="sec" id="notifSec"><h2>🔔 Notifications <span id="notifCount" style="background:#f44336;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;">0</span></h2><div id="notifList"><div class="empty">⏳ Notifications load ho rahi hain...</div></div></div>
 <div id="searchWrap"><input id="frSearch" type="search" placeholder="🔍 Dost ka naam likho..." oninput="filterFriends(this.value)"></div>
 <div class="sec"><div class="inboxBox"><b style="color:#e65100;font-size:15px;">💬 Message Bhejo - Inbox Chat</b><div style="font-size:12px;color:#888;margin:4px 0 8px;">Dost select karo, ek ko ya sabko ek saath bhejo</div><div class="inboxRow">
@@ -1442,6 +1441,12 @@ function setUpdateTime(m){ m.updatedAt = Date.now(); return m; }
 
   
   <script src="friends-popup.js"></script> 
+
+
+
+<script src="friends-tabs.js"></script>
+
+  
 </body>
 </html>
 

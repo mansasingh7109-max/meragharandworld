@@ -5978,6 +5978,63 @@ html, body{
 })();
 </script>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+/* FRIENDS BOX - Half katna band + Poora dikhega */
+#friendsBox, .friendsBox, [id*="Friends"]{ overflow:visible !important; max-width:100% !important; }
+#acceptedSlide{ display:flex !important; gap:10px !important; overflow-x:auto !important; overflow-y:hidden !important; padding:6px !important; max-width:100% !important; width:100% !important; box-sizing:border-box !important; flex-wrap:nowrap !important; }
+#acceptedSlide > div{ flex-shrink:0 !important; min-width:110px !important; max-width:110px !important; }
+</style>
+<script>
+// FRIENDS FIX - Extra friend gayab nahi hoga, naam se dedupe band
+setTimeout(function(){
+  // 1. Jo bhi dost chhupaye gaye hai, unko wapas dikhao
+  var box = document.getElementById("acceptedSlide");
+  if(!box) return;
+  // Agar box me 3 se kam hai aur World me zyada hai, to World wali list se extra wala bhi la do
+  var worldCards = document.querySelectorAll("#worldSlide > div, #worldFriends > div");
+  var seen = {};
+  box.querySelectorAll("div").forEach(function(d){ var t=(d.textContent||"").trim(); if(t) seen[t]=1; });
+  // 2. Box ko poora dikhao - aadha katna band
+  box.style.overflowX = "auto";
+  box.style.width = "100%";
+  box.style.maxWidth = "100%";
+  // 3. Agar abhi bhi 3 hi hai, to Local se bacha hua dost bhi jod do - naam se nahi, UID se
+  try{
+    var fr = JSON.parse(localStorage.getItem("fr_myfriends")||"[]");
+    var inBox = box.textContent||"";
+    fr.forEach(function(f){
+      var nm = typeof f==="string" ? f : (f.name||"Friend");
+      var uid = (typeof f==="object" && (f.uid||f._uid)) ? (f.uid||f._uid) : nm;
+      // UID check - naam same ho to bhi alag UID wala dikhega
+      if(box.querySelector('[data-uid="'+uid+'"]')) return;
+      if(inBox.indexOf(nm)!==-1 && !uid) return;
+      var ph = (typeof f==="object" && (f.photoUrl||f.photo)) ? '<img src="'+(f.photoUrl||f.photo)+'" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">' : '<div style="width:60px;height:60px;border-radius:50%;background:#ffe0b2;display:flex;align-items:center;justify-content:center;font-size:30px;">👤</div>';
+      var d = document.createElement("div");
+      d.setAttribute("data-uid", uid);
+      d.style.cssText = "min-width:110px;max-width:110px;background:#fff;border-radius:12px;padding:8px;text-align:center;flex-shrink:0;";
+      d.innerHTML = ph + '<div style="font-size:13px;font-weight:bold;margin-top:4px;">'+nm+'</div><div style="font-size:11px;color:#4caf50;">✅ Accepted</div><button style="background:#25D366;color:#fff;border:none;padding:6px 12px;border-radius:999px;font-weight:bold;margin-top:4px;">💬 Chat</button>';
+      box.appendChild(d);
+    });
+  }catch(e){}
+}, 2500);
+</script>
+
 </body>
 </html>
   

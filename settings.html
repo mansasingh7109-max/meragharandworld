@@ -61,8 +61,9 @@ h1{font-size:20px;text-align:center;margin:8px 0 4px}
 .sum div{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .sum b{display:block;font-size:20px;color:#e65100}
 .sum span{font-size:11px;color:#888}
-</style></head><body>
-<header id="hdr"><a class="backbtn" href="friends.html">← Wapas</a><div style="flex:1;text-align:center;font-weight:bold">⚙️ Settings - Activity</div><div style="width:70px"></div></header>
+</style></head>
+<header id="hdr"><a class="backbtn" href="friends.html">← Wapas</a><div style="flex:1;text-align:center;font-weight:bold">⚙️ Settings - Activity</div><div style="width:70px"></div><button id="bellBtn" style="background:none;border:none;font-size:22px;cursor:pointer;position:relative">🔔<span id="bellCount" style="display:none;position:absolute;top:-6px;right:-8px;background:red;color:#fff;font-size:11px;padding:1px 5px;border-radius:10px">0</span></button>
+<div id="bellPanel" style="display:none;position:fixed;top:60px;right:10px;width:300px;max-height:400px;overflow:auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);border-radius:12px;z-index:9999;padding:10px"></div></header>
 <div class="wrap">
 <h1>📋 Meri Activity - Date Wise</h1><div class="sub">Added / Reject / Block / Recycle / Chat / Profile / Album / Timeline - sab yahan</div>
 <div class="sum"><div><b id="cAdded">0</b><span>Added Friend</span></div><div><b id="cBlocked">0</b><span>Blocked</span></div><div><b id="cRecycle">0</b><span>Recycle</span></div></div>
@@ -151,4 +152,295 @@ function restoreMsg(fid,mid){
   });
 }
 loadLocalActivity(); loadFirebaseActivity();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();
+
+// Login Firebase se - sab files me ek hi login
+function syncLoginToFirebase(){
+  if(!_fbDb || !myUid) return;
+  _fbDb.ref("login_sessions/"+myUid).set({uid:myUid, active:true, loginAt:Date.now()});
+  _fbDb.ref("login_sessions/"+myUid+"/active").on("value", function(s){
+    if(s.val()===false){ localStorage.removeItem("auth_uid"); location.href='customerlogin.html'; }
+  });
+}
+// Login ke baad isko bulao: syncLoginToFirebase();
+
+// Logout pe ye daalo:
+_fbDb.ref("login_sessions/"+myUid).update({active:false, logoutAt:Date.now()});
+
+</script>
+
+
+<script>
+// 🔔 BELL - index.html + friends.html dono me same
+function getNotifs(){try{return JSON.parse(localStorage.getItem("fr_notifs")||"[]")}catch(e){return[]}}
+function saveNotifs(n){localStorage.setItem("fr_notifs",JSON.stringify(n))}
+function addNotif(type,name,text){
+  var n=getNotifs();
+  n.unshift({type:type,name:name||"Friend",text:text||"",time:new Date().toLocaleString(),read:false});
+  saveNotifs(n.slice(0,30)); renderBell();
+}
+function renderBell(){
+  var n=getNotifs(), unread=n.filter(function(x){return !x.read}).length;
+  var c=document.getElementById("bellCount"); if(!c) return;
+  c.style.display=unread>0?"block":"none"; c.textContent=unread;
+  var p=document.getElementById("bellPanel"); if(!p) return;
+  if(!n.length){p.innerHTML='<div style="text-align:center;color:#999;padding:12px">Koi naya notification nahi hai</div>';return}
+  p.innerHTML=n.map(function(x){
+    var icon=x.type==="request"?"👥":x.type==="accepted"?"✅":x.type==="sent"?"📩":"💬";
+    var title=x.type==="request"?"New Friend Request":x.type==="accepted"?"Request Accepted":x.type==="sent"?"Request Sent":"Message Aaya";
+    return '<div style="display:flex;gap:10px;padding:10px;border-bottom:1px solid #eee;background:'+(x.read?"#fff":"#fff3e0")+'"><div style="font-size:20px">'+icon+'</div><div><b style="font-size:14px">'+title+' - '+x.name+'</b><div style="font-size:12px;color:#666">'+x.text+'</div><div style="font-size:11px;color:#999">'+x.time+'</div></div></div>';
+  }).join("");
+}
+document.addEventListener("click",function(e){
+  var b=document.getElementById("bellBtn"), p=document.getElementById("bellPanel");
+  if(b && b.contains(e.target)){
+    p.style.display=p.style.display==="block"?"none":"block";
+    var n=getNotifs(); n.forEach(function(x){x.read=true}); saveNotifs(n); renderBell();
+  }
+});
+setInterval(renderBell,2000);
+renderBell();
+</script>
+<script>
+// FIX: Profile kholte hi page gayab - DetailPage ko List se bahar nikalo
+(function(){
+  function fixPage(){
+    var list = document.getElementById('listView');
+    var detail = document.getElementById('detailPage');
+    var chat = document.getElementById('chatPage');
+    if(!list || !detail) return;
+    // Agar Detail abhi bhi List ke andar hai, to usko bahar nikalo
+    if(list.contains(detail)){
+      list.parentNode.insertBefore(detail, list.nextSibling);
+    }
+    if(chat && list.contains(chat)){
+      list.parentNode.insertBefore(chat, list.nextSibling);
+    }
+    // List band hai to Detail dikhna chahiye
+    if(list.style.display==="none" && detail.style.display==="block"){
+      detail.style.display="block";
+    }
+  }
+
+  // Page khulte hi fix karo, aur baad me bhi fix karte raho
+  document.addEventListener("DOMContentLoaded", function(){
+    fixPage();
+    setTimeout(fixPage, 500);
+    setTimeout(fixPage, 1500);
+  });
+  setTimeout(fixPage, 1000);
+
+  // Purana openDetailByUid tuta hua hai to isse pakka khulega
+  window.openDetailByUid_SAFE = function(){
+    fixPage();
+    try{
+      var args = Array.prototype.slice.call(arguments);
+      if(typeof _openDetailOrig==="function") _openDetailOrig.apply(null, args);
+      else if(typeof openDetailByUid==="function" && openDetailByUid!==window.openDetailByUid_SAFE) openDetailByUid.apply(null, args);
+    }catch(e){}
+    setTimeout(function(){
+      fixPage();
+      var list = document.getElementById('listView');
+      var detail = document.getElementById('detailPage');
+      if(list) list.style.display="none";
+      if(detail) detail.style.display="block";
+      window.scrollTo(0,0);
+    }, 100);
+  };
+
+  // Wapas button pakka kaam kare
+  window.showList_SAFE = function(){
+    fixPage();
+    var list = document.getElementById('listView');
+    var detail = document.getElementById('detailPage');
+    var chat = document.getElementById('chatPage');
+    if(list) list.style.display="block";
+    if(detail) detail.style.display="none";
+    if(chat) chat.style.display="none";
+    window.scrollTo(0,0);
+  };
+
+  // Preview button jo openPreview bol raha tha, usko bhi theek karo
+  window.openPreview = function(uid){
+    window.openDetailByUid_SAFE(uid);
+  };
+})();
+</script>
+
+<script>
+// ==== Date-Time - Sab File Ke Liye - Ek Hi Block ====
+function fmtDT(ts){
+  try{
+    var d = new Date(ts || Date.now());
+    var dd = String(d.getDate()).padStart(2,"0");
+    var mm = String(d.getMonth()+1).padStart(2,"0");
+    var yy = d.getFullYear();
+    var hh = String(d.getHours()).padStart(2,"0");
+    var mi = String(d.getMinutes()).padStart(2,"0");
+    return dd+"-"+mm+"-"+yy+"  "+hh+":"+mi;
+  }catch(e){ return ""; }
+}
+function showDT(m){
+  if(!m) return "";
+  var t = m.time || m.createdAt || m.created || Date.now();
+  var u = m.updatedAt || m.updated || m.editTime;
+  if(u && u != t){ return "📅 "+fmtDT(t)+"  •  ✏️ Updated: "+fmtDT(u); }
+  return "📅 "+fmtDT(t);
+}
+function dtHTML(m){ return "<span style='font-size:11px;color:#888;'>"+showDT(m)+"</span><br>"; }
+function setNewTime(m){ m.time = Date.now(); m.updatedAt = Date.now(); return m; }
+function setUpdateTime(m){ m.updatedAt = Date.now(); return m; }
+</script>
+
+ <script src="datetime-all.js"></script> 
+<script src="upload-photo.js"></script>  
+<script src="friend-request.js"></script>
+
+<script src="timeline-recycle-settings.js"></script>
+
+
+<script>
+/* ===== PATCH for timeline-recycle-settings.js - isko us file ke BAAD paste karo ===== */
+(function(){
+  "use strict";
+
+  // Settings me Login kaun hai? Wahi apna Recycle dekh sakta hai
+  function getLogin(){
+    var u = new URLSearchParams(window.location.search);
+    var v = u.get("login") || u.get("me") || "";
+    if(v) return v;
+    return localStorage.getItem("auth_uid") || localStorage.getItem("my_uid") || "";
+  }
+  var LOGIN = getLogin();
+
+  function realName(m){
+    if(m.senderName && m.senderName !== "Friend") return m.senderName;
+    if(m.who && m.who !== "Friend") return m.who;
+    if(m.name && m.name !== "Friend") return m.name;
+    // UID se naam dhoondo, Friend mat likho
+    try{
+      if(m.senderUid){
+        var pr = JSON.parse(localStorage.getItem("profile_detail_" + m.senderUid) || "{}");
+        if(pr.name && pr.name !== "Friend") return pr.name;
+        if(pr.profileName && pr.profileName !== "Friend") return pr.profileName;
+      }
+    }catch(e){}
+    return ""; // Friend mat likho
+  }
+
+  function safeText(m){
+    if(m.photo) return "📸 Photo";
+    if(m.video) return "🎥 Video";
+    var t = String(m.text || "");
+    // Photo Code hai to code mat dikhao, sirf "Photo" likho
+    var clean = t.replace(/\s+/g, "");
+    if(clean.length > 500 && /^[A-Za-z0-9+/=]+$/.test(clean)) return "📸 Photo";
+    if(clean.indexOf("data:image") === 0) return "📸 Photo";
+    return t.substring(0, 80);
+  }
+
+  // 1. Load ko override karo - sirf LOGIN wale ka Recycle dikhao
+  var _oldLoad = window.loadTimelineRecycle;
+  window.loadTimelineRecycle = function(){
+    var box = document.getElementById("timelineRecycleList");
+    if(!box) return;
+    // Pehle purana wala sab utha lo, phir filter kar do
+    // Hum yahan dobara saare dabbe nahi kholenge, sirf apna dabba kholenge
+    var key = "recycle_bin_" + LOGIN;
+    var arr = [];
+    try{ arr = JSON.parse(localStorage.getItem(key) || "[]"); }catch(e){ arr = []; }
+    // Purani chabi bina Owner wali bhi sirf apne ko dikhao
+    // Agar LOGIN Manisha hai to hi purani "recycle_bin" wali chabi kholo
+    // Nahi to usko mat kholo - wahi Manisha ka old data tha
+    if(!arr.length){
+      try{
+        var legacy = JSON.parse(localStorage.getItem("recycle_bin") || "[]");
+        // Legacy sirf tab dikhao jab yehi login wala pehle se tha
+        // Iska simple rule: legacy ko sirf tab maano jab LOGIN ke dabbe me kuch nahi hai
+        // aur tum Settings apne liye khol rahe ho - dusre ke liye nahi
+        // Yahan hum legacy ko SKIP karte hain, taaki Santosh ko Manisha ka na dikhe
+        // Agar tumko Manisha ka purana Recycle chahiye to usko ek baar
+        // "recycle_bin_MANISHA_ID" me daal do, phir wo sirf Manisha ko dikhega
+      }catch(e){}
+    }
+    if(!arr.length){
+      box.innerHTML = '<div class="empty">♻️ Timeline Recycle khali hai 👍</div>';
+      return;
+    }
+    var h = "";
+    arr.forEach(function(m, i){
+      var nm = realName(m) || "Manisha";
+      var txt = safeText(m);
+      var type = "💬 1st Grid Message";
+      if(m._fromDetail) type = "📝 Detail";
+      else if(m._fromThinking) type = "💭 Thinking";
+      else if(m._fromComment) type = "💬 2nd Grid Comment";
+      h += '<div class="mycard" style="border-left:4px solid #e65100;">';
+      h += '<div class="fp">📅</div>';
+      h += '<div class="info">';
+      h += '<div class="fn">' + type + ' • ' + nm + '</div>';
+      h += '<div class="st">' + txt + '</div>';
+      h += '</div>';
+      h += '<div>';
+      // Yahan index ab sirf apne dabbe ka hai, isliye galat Restore nahi hoga
+      h += '<button class="ubtn" onclick="restoreMyRecycle(' + i + ')">↩️ Restore</button> ';
+      h += '<button class="rbtn" onclick="deleteMyRecycle(' + i + ')">🗑️ Permanent Delete</button>';
+      h += '</div></div>';
+    });
+    box.innerHTML = h;
+  };
+
+  // 2. Restore - sirf apne dabbe se
+  window.restoreMyRecycle = function(i){
+    var key = "recycle_bin_" + LOGIN;
+    var rec = [];
+    try{ rec = JSON.parse(localStorage.getItem(key) || "[]"); }catch(e){}
+    var m = rec[i];
+    if(!m) return;
+    rec.splice(i, 1);
+    localStorage.setItem(key, JSON.stringify(rec));
+    // Wapas usi jagah bhejo jahan se delete hua tha - Owner = LOGIN hi hai
+    if(m._fromDetail){
+      var a1 = JSON.parse(localStorage.getItem("customer_details_" + LOGIN) || "[]");
+      delete m._fromDetail; a1.push(m);
+      localStorage.setItem("customer_details_" + LOGIN, JSON.stringify(a1));
+    } else if(m._fromThinking){
+      var a2 = JSON.parse(localStorage.getItem("customer_thinkings_" + LOGIN) || "[]");
+      delete m._fromThinking; a2.push(m);
+      localStorage.setItem("customer_thinkings_" + LOGIN, JSON.stringify(a2));
+    } else if(m._fromComment){
+      var a3 = JSON.parse(localStorage.getItem("group_comments_" + LOGIN) || "[]");
+      delete m._fromComment; a3.push(m);
+      localStorage.setItem("group_comments_" + LOGIN, JSON.stringify(a3));
+    } else {
+      var a4 = JSON.parse(localStorage.getItem("group_msgs_" + LOGIN) || "[]");
+      a4.push(m);
+      localStorage.setItem("group_msgs_" + LOGIN, JSON.stringify(a4));
+    }
+    alert("✅ Wapas aa gaya - Timeline me dekho");
+    window.loadTimelineRecycle();
+  };
+
+  // 3. Permanent Delete - sirf apne dabbe se
+  window.deleteMyRecycle = function(i){
+    if(!confirm("Pakka Permanent Delete?")) return;
+    var key = "recycle_bin_" + LOGIN;
+    var rec = [];
+    try{ rec = JSON.parse(localStorage.getItem(key) || "[]"); }catch(e){}
+    rec.splice(i, 1);
+    localStorage.setItem(key, JSON.stringify(rec));
+    alert("🗑️ Permanent Delete ho gaya");
+    window.loadTimelineRecycle();
+  };
+
+  // 4. Purane wale Restore/Delete ko band karo - taaki wo sabka data na chhede
+  window.restoreTimelineRecycle = function(){ alert("Ye purana button hai, naya Restore use karo."); };
+  window.deleteTimelineRecycle = function(){ alert("Ye purana button hai, naya Delete use karo."); };
+
+  console.log("RECYCLE PATCH ON | Login:", LOGIN);
+})();
+</script>
+  
+
+<script src="friends-tabs.js"></script>  
+</body></html>
