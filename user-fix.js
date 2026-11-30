@@ -1,89 +1,145 @@
-/* user-fix.js - SIRF 1 FILE, SAB FILE KA FIX | Old code delete nahi, sirf add hai */
-/* Kaam: 1. User ka UID pakka karo 2. Dost ka UID Timeline/Profile me ghusne mat do 3. Purani dibbi + nayi dibbi dono ka old data milao */
+// user-fix.js - EK FILE, SAB FILE KE LIYE
+// Kaam: User ko uska hi Detail / Thinking / Message dikhana
+// Past + Present + Future teeno, Local + Firebase dono se
+// Dusre User ka data kabhi nahi dikhega
+
 (function(){
-"use strict";
-// 1. USER KA UID - login wala sabse pehle
-function getMyUid(){
-  try{
-    var m = location.search.match(/[?&]login=([^&]+)/);
-    if(m && decodeURIComponent(m[1])){ localStorage.setItem("auth_uid", decodeURIComponent(m[1])); return decodeURIComponent(m[1]); }
-  }catch(e){}
-  try{ return localStorage.getItem("auth_uid")||""; }catch(e){ return ""; }
-}
-var MY_UID = getMyUid();
-window.MY_UID = MY_UID;
-window.getUserUid = getMyUid;
-window.getMyUidFix = getMyUid;
+  if(window.__USER_FIX_LOADED) return;
+  window.__USER_FIX_LOADED = true;
 
-// 2. URL me dost ka uid aaya ho to Timeline/Profile me usko ignore karo
-// Sirf friend-view.html me dost ka uid chalega, baaki sab me USER KA
-try{
-  var _f = (location.pathname.split("/").pop()||"").toLowerCase();
-  var _hasUid = location.search.indexOf("uid=")!==-1 || location.search.indexOf("cid=")!==-1;
-  if(_f!=="friend-view.html" && _hasUid && MY_UID){
-    // URL saaf karo, par page reload mat karo - nahi to loop hoga
-    try{ history.replaceState(null,"", location.pathname + (location.search.indexOf("login=")!==-1 ? "?login="+encodeURIComponent(MY_UID) : "")); }catch(e){}
+  // 1. APNA UID - ?login= sabse pehle, phir auth_uid
+  function getLoginUid(){
+    try{ var m=location.search.match(/[?&]login=([^&]+)/); return m?decodeURIComponent(m[1]):""; }catch(e){ return ""; }
   }
-}catch(e){}
+  function getMyUid(){
+    try{
+      var lg=getLoginUid();
+      if(lg){ try{ if(localStorage.getItem("auth_uid")!==lg) localStorage.setItem("auth_uid",lg); }catch(e){} return lg; }
+      return localStorage.getItem("auth_uid")||"";
+    }catch(e){ return ""; }
+  }
+  function getPageOwner(){
+    // Friend ka page hai to uska UID, nahi to apna UID
+    try{
+      var m=location.search.match(/[?&]uid=([^&]+)/); if(m) return decodeURIComponent(m[1]);
+      m=location.search.match(/[?&]cid=([^&]+)/); if(m) return decodeURIComponent(m[1]);
+    }catch(e){}
+    return getMyUid();
+  }
+  function isUidLike(s){
+    s=String(s||"").trim();
+    if(!s||s==="-") return false;
+    if(s.indexOf("@")!==-1) return false;
+    if(s.indexOf(" ")!==-1) return false;
+    if(/^[A-Za-z0-9_-]{20,}$/.test(s)&&/[0-9]/.test(s)&&/[A-Za-z]/.test(s)) return true;
+    return false;
+  }
+  function getMyName(){
+    try{
+      var PP=JSON.parse(localStorage.getItem("my_profile")||"{}");
+      var n=PP.profileName||PP.name||"";
+      if(n&&!isUidLike(n)) return n;
+    }catch(e){}
+    try{
+      var n2=localStorage.getItem("customer_name")||localStorage.getItem("my_name")||"";
+      if(n2&&!isUidLike(n2)) return n2;
+    }catch(e){}
+    return "";
+  }
+  window.getMyUid = window.getMyUid || getMyUid;
+  window.getPageOwner = getPageOwner;
+  window.__isUidLike = isUidLike;
 
-// 3. OLD DATA MILAO - purani dibbi + nayi dibbi
-function _parse(k){
-  try{ var v=localStorage.getItem(k); if(!v) return null; return JSON.parse(v); }catch(e){ return null; }
-}
-function _merge(base){
-  var out=[], seen={};
-  var keys=[];
-  if(MY_UID) keys.push(base+"_"+MY_UID);
-  keys.push(base);
-  keys.push(base+"_me");
-  if(MY_UID) keys.push(base+"_me_"+MY_UID);
-  keys.forEach(function(k){
-    var arr=_parse(k); if(!arr || !arr.length) return;
-    arr.forEach(function(m){
-      if(!m) return;
-      var txt = (typeof m==="string") ? m : (m.text||m.msg||"");
-      if(!txt) return;
-      var kk = txt+"|"+(m.time||m.date||"");
-      if(seen[kk]) return; seen[kk]=1;
-      out.push(m);
+  // 2. PAST / PRESENT / FUTURE - date se
+  function tagOf(dateStr){
+    try{
+      var d=new Date();
+      var t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      if(!dateStr) return "📌 Past";
+      if(dateStr<t) return "📌 Past";
+      if(dateStr===t) return "🟢 Aaj / Present";
+      return "🔮 Future";
+    }catch(e){ return "📌 Past"; }
+  }
+  window.tagOf = window.tagOf || tagOf;
+
+  function split3(arr){
+    var past=[], present=[], future=[];
+    (arr||[]).slice().sort(function(a,b){ return (b.time||0)-(a.time||0); }).forEach(function(m){
+      var t=tagOf(m.date);
+      if(t.indexOf("Future")!==-1) future.push(m);
+      else if(t.indexOf("Present")!==-1 || t.indexOf("Aaj")!==-1) present.push(m);
+      else past.push(m);
     });
-  });
-  // my_profile ke andar wala Detail / Thinking bhi lo
-  try{
-    var pp=_parse("my_profile"); if(pp){ if(base==="customer_details" && pp.details) pp.details.forEach(function(m){ if(m && m.text){ var kk=m.text+"|"+(m.time||""); if(!seen[kk]){ seen[kk]=1; out.push(m); } } }); if(base==="customer_thinkings" && pp.thinkings) pp.thinkings.forEach(function(m){ if(m && m.text){ var kk=m.text+"|"+(m.time||""); if(!seen[kk]){ seen[kk]=1; out.push(m); } } }); }
-  }catch(e){}
-  try{
-    var pp2=_parse("my_profile_"+MY_UID); if(pp2){ if(base==="customer_details" && pp2.details) pp2.details.forEach(function(m){ if(m && m.text){ var kk=m.text+"|"+(m.time||""); if(!seen[kk]){ seen[kk]=1; out.push(m); } } }); if(base==="customer_thinkings" && pp2.thinkings) pp2.thinkings.forEach(function(m){ if(m && m.text){ var kk=m.text+"|"+(m.time||""); if(!seen[kk]){ seen[kk]=1; out.push(m); } } }); }
-  }catch(e){}
-  return out;
-}
-function fixAll(){
-  if(!MY_UID) return;
-  try{
-    var d=_merge("customer_details"); if(d.length) localStorage.setItem("customer_details_"+MY_UID, JSON.stringify(d));
-    var t=_merge("customer_thinkings"); if(t.length) localStorage.setItem("customer_thinkings_"+MY_UID, JSON.stringify(t));
-    var m=_merge("group_msgs"); var m2=_merge("profile_msgs"); var allM=m.concat(m2);
-    // duplicate hatao
-    var s={}, fm=[]; allM.forEach(function(x){ var kk=(x.text||"")+"|"+(x.time||""); if(!s[kk]){ s[kk]=1; fm.push(x); } });
-    if(fm.length) localStorage.setItem("group_msgs_"+MY_UID, JSON.stringify(fm));
-    var c=_merge("group_comments"); if(c.length) localStorage.setItem("group_comments_"+MY_UID, JSON.stringify(c));
-    // my_profile ko bhi UID wali dibbi me bhar do
-    var myP=_parse("my_profile"); if(myP && myP._uid!==MY_UID){
-      // Dusre ka data hai to usko mat milao - apna alag rakho
-    } else if(myP){
-      myP._uid=MY_UID;
-      if(d.length && (!myP.details || !myP.details.length)) myP.details=d;
-      if(t.length && (!myP.thinkings || !myP.thinkings.length)) myP.thinkings=t;
-      localStorage.setItem("my_profile_"+MY_UID, JSON.stringify(myP));
-      localStorage.setItem("my_profile", JSON.stringify(myP));
-    }
-  }catch(e){}
-}
-fixAll();
-// Page ke baad me save hua data bhi pakad lo
-setTimeout(fixAll, 1000);
-setTimeout(fixAll, 3000);
+    return {past:past, present:present, future:future};
+  }
+  window.split3 = split3;
 
-// 4. Dusri file ke function ko bhi User ka bana do - agar wo msgOwner() use karti hai
-window.msgOwnerFix = function(){ return MY_UID; };
+  // 3. USER KA SAVE - Local + Firebase dono me, usi UID se
+  window.saveUserDetailToFirebase = function(DETAILS, THINKINGS){
+    try{
+      var u=getMyUid(); if(!u) return;
+      var nm=getMyName();
+      if(DETAILS){
+        try{ localStorage.setItem("customer_details_"+u, JSON.stringify(DETAILS)); }catch(e){}
+        try{ localStorage.setItem("customer_details", JSON.stringify(DETAILS)); }catch(e){}
+      }
+      if(THINKINGS){
+        try{ localStorage.setItem("customer_thinkings_"+u, JSON.stringify(THINKINGS)); }catch(e){}
+        try{ localStorage.setItem("customer_thinkings", JSON.stringify(THINKINGS)); }catch(e){}
+      }
+      // Firebase - window._fbDb ho to usi se, nahi to firebase.database() se
+      var db=null;
+      try{ db = window._fbDb || (window.firebase ? firebase.database() : null); }catch(e){}
+      if(db && u){
+        if(DETAILS) db.ref("customer_details/"+u).set(DETAILS);
+        if(THINKINGS) db.ref("customer_thinkings/"+u).set(THINKINGS);
+        db.ref("customer_profiles/"+u).update({ profileName:nm, name:nm, details:DETAILS||null, thinkings:THINKINGS||null, updatedAt:Date.now() });
+      }
+    }catch(e){}
+  };
+
+  // 4. USER KA LOAD - Firebase se User ko uska hi data dikhao
+  window.loadUserTimelineFromFirebase = function(cb){
+    try{
+      var owner=getPageOwner(); if(!owner) { if(cb) cb([],[]); return; }
+      var db=null;
+      try{ db = window._fbDb || (window.firebase ? firebase.database() : null); }catch(e){}
+      if(!db){ if(cb) cb([],[]); return; }
+      var gotD=null, gotT=null;
+      function done(){
+        if(gotD!==null && gotT!==null && cb) cb(gotD, gotT);
+      }
+      db.ref("customer_details/"+owner).once("value").then(function(s){
+        var a=[]; s.forEach(function(c){ a.push(c.val()); });
+        gotD=a; done();
+      }).catch(function(){ gotD=[]; done(); });
+      db.ref("customer_thinkings/"+owner).once("value").then(function(s){
+        var a=[]; s.forEach(function(c){ a.push(c.val()); });
+        gotT=a; done();
+      }).catch(function(){ gotT=[]; done(); });
+    }catch(e){ if(cb) cb([],[]); }
+  };
+
+  // 5. TIMEDATALIST me auto-load - agar DETAILS / THINKINGS wali file hai to
+  // Ye purane loadAll ko nahi todta, sirf Firebase wala data bhar deta hai
+  document.addEventListener("DOMContentLoaded", function(){
+    try{
+      var isTimeline = !!(document.getElementById("tabDetail") || document.getElementById("tabThinking") || document.getElementById("list"));
+      if(!isTimeline) return;
+      // friend-view me mat chalao
+      if(location.pathname.indexOf("friend-view")!==-1 || location.pathname.indexOf("friend-profile")!==-1) return;
+      setTimeout(function(){
+        window.loadUserTimelineFromFirebase(function(d, t){
+          try{
+            if(d && d.length && window.DETAILS !== undefined){ window.DETAILS = d; }
+            if(t && t.length && window.THINKINGS !== undefined){ window.THINKINGS = t; }
+            if(typeof window.renderAll==="function") window.renderAll();
+            else if(typeof window.renderDetail==="function") window.renderDetail();
+          }catch(e){}
+        });
+      }, 800);
+    }catch(e){}
+  });
+
 })();
