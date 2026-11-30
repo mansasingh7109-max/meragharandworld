@@ -584,5 +584,72 @@ function renderMessages(){
 try{ renderAll(); }catch(e){}
 try{ showTab("d"); }catch(e){}
 </script>
+
+
+
+
+<script>
+// FIX: Purana save wala Past message wapas lao - purani key + nayi key dono se
+// OLD CODE delete nahi kiya, ye sirf chhuta hua purana data bhar dega
+(function(){
+  function getAllLocal(base){
+    var out=[];
+    try{
+      // 1. Bina UID wali purani key - jahan pehle save hota tha
+      var v1 = localStorage.getItem(base);
+      if(v1){ out = out.concat(JSON.parse(v1)); }
+      // 2. UID wali nayi key
+      var owner = (typeof msgOwner==="function") ? msgOwner() : "";
+      if(owner){
+        var v2 = localStorage.getItem(base+"_"+owner);
+        if(v2){ out = out.concat(JSON.parse(v2)); }
+      }
+      // 3. group_msgs_me_ wali key bhi
+      if(owner){
+        var v3 = localStorage.getItem("group_msgs_me_"+owner);
+        if(v3){ out = out.concat(JSON.parse(v3)); }
+      }
+    }catch(e){}
+    return out;
+  }
+  function dedup(arr){
+    var seen={}, res=[];
+    (arr||[]).forEach(function(m){
+      if(!m || !m.text) return;
+      var k = (m.text||"")+"|"+(m.time||"");
+      if(seen[k]) return;
+      seen[k]=1; res.push(m);
+    });
+    return res;
+  }
+  function rescue(){
+    try{
+      // Detail / Thinking ka purana bhi wapas
+      if(typeof DETAILS!=="undefined"){
+        DETAILS = dedup(DETAILS.concat(getAllLocal("customer_details")));
+      }
+      if(typeof THINKINGS!=="undefined"){
+        THINKINGS = dedup(THINKINGS.concat(getAllLocal("customer_thinkings")));
+      }
+      // Message ka purana save wala - yahi wala nahi dikh raha tha
+      if(typeof MSGS!=="undefined"){
+        var oldMsgs = getAllLocal("group_msgs").concat(getAllLocal("profile_msgs"));
+        MSGS = dedup(MSGS.concat(oldMsgs));
+      }
+      if(typeof COMMENTS!=="undefined"){
+        COMMENTS = dedup(COMMENTS.concat(getAllLocal("group_comments")));
+      }
+      if(typeof renderAll==="function") renderAll();
+    }catch(e){}
+  }
+  // Page khulte hi, aur Firebase aane ke baad bhi ek baar
+  setTimeout(rescue, 1200);
+  setTimeout(rescue, 3000);
+})();
+</script>
+
+
+
+  
 </body>
 <</html>
