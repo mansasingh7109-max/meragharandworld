@@ -649,6 +649,46 @@ try{ showTab("d"); }catch(e){}
 </script>
 
 
+<script>
+// FIX SIRF Detail / Thinking ke liye - Message box ko haath nahi lagaya
+(function(){
+  function dedup(arr){
+    var seen={}, res=[];
+    (arr||[]).forEach(function(m){
+      if(!m) return;
+      if(typeof m==="string") m={text:m, time:Date.now(), date:new Date().toISOString().slice(0,10)};
+      if(!m.text) return;
+      var k=(m.text||"")+"|"+(m.time||"");
+      if(seen[k]) return; seen[k]=1; res.push(m);
+    });
+    return res;
+  }
+  function rescue(){
+    try{
+      // Local - Profile wali dibbi se
+      var pp = JSON.parse(localStorage.getItem("my_profile")||"{}");
+      if(typeof DETAILS!=="undefined" && pp.details) DETAILS = dedup(DETAILS.concat(pp.details));
+      if(typeof THINKINGS!=="undefined" && pp.thinkings) THINKINGS = dedup(THINKINGS.concat(pp.thinkings));
+      if(typeof renderDetail==="function") renderDetail();
+      if(typeof renderThinking==="function") renderThinking();
+    }catch(e){}
+    // Firebase - Profile wali dibbi se
+    try{
+      var owner = (typeof msgOwner==="function") ? msgOwner() : (localStorage.getItem("auth_uid")||"");
+      if(!owner || typeof _fbDb==="undefined" || !_fbDb) return;
+      _fbDb.ref("customer_profiles/"+owner).once("value").then(function(s){
+        var P = s.val()||{};
+        if(typeof DETAILS!=="undefined" && P.details) DETAILS = dedup(DETAILS.concat(P.details));
+        if(typeof THINKINGS!=="undefined" && P.thinkings) THINKINGS = dedup(THINKINGS.concat(P.thinkings));
+        if(typeof renderDetail==="function") renderDetail();
+        if(typeof renderThinking==="function") renderThinking();
+      });
+    }catch(e){}
+  }
+  setTimeout(rescue, 1000);
+  setTimeout(rescue, 3000);
+})();
+</script>
 
   
 </body>
