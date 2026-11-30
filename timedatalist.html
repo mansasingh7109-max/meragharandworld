@@ -519,6 +519,71 @@ showTab("m");
 
 
   
+<script>
+// UPDATE: Past + Present + Future - Detail / Thinking / Message teeno me alag-alag
+// OLD renderDetail / renderThinking / renderMessages ko ye wala override karega
 
+function split3(arr){
+  var past=[], present=[], future=[];
+  (arr||[]).slice().sort(function(a,b){ return (b.time||0)-(a.time||0); }).forEach(function(m){
+    var t = tagOf(m.date);
+    if(t.indexOf("Future")!==-1) future.push(m);
+    else if(t.indexOf("Present")!==-1 || t.indexOf("Aaj")!==-1) present.push(m);
+    else past.push(m);
+  });
+  return {past:past, present:present, future:future};
+}
+function listHTML(arr, emptyText){
+  if(!arr.length) return '<div class="empty">'+emptyText+'</div>';
+  var h=""; arr.forEach(function(m){ h+=cardHTML(m,false); }); return h;
+}
+
+function renderDetail(){
+  var nm = (FRIEND_DATA && FRIEND_DATA.profileName) ? FRIEND_DATA.profileName : (isOwnerNow() ? getMyName() : "Friend");
+  var s = split3(DETAILS);
+  var h = "";
+  if(isOwnerNow()){ h += '<div class="card"><div class="row"><input class="input" id="detailInput" placeholder="Detail likho..."><button class="btn orange" onclick="addDetail()">+ Add</button><button class="btn" onclick="pickPhoto()">📸 Photo</button><button class="btn" onclick="pickVideo()">🎥 Video</button></div></div>'; }
+  h += '<div class="sec">📝 Detail - '+nm+' ki ('+DETAILS.length+')</div>';
+  h += '<div class="sec">🟢 Present / Aaj ('+s.present.length+')</div>' + listHTML(s.present, "Aaj ki koi Detail nahi");
+  h += '<div class="sec">🔮 Future / Aane wali ('+s.future.length+')</div>' + listHTML(s.future, "Future ki koi Detail nahi");
+  h += '<div class="sec">📌 Past / Purani ('+s.past.length+')</div>' + listHTML(s.past, "Past ki koi Detail nahi");
+  document.getElementById("tabDetail").innerHTML = h;
+}
+
+function renderThinking(){
+  var nm = (FRIEND_DATA && FRIEND_DATA.profileName) ? FRIEND_DATA.profileName : (isOwnerNow() ? getMyName() : "Friend");
+  var s = split3(THINKINGS);
+  var h = "";
+  if(isOwnerNow()){ h += '<div class="card"><div class="row"><input class="input" id="thinkingInput" placeholder="Thinking likho..."><button class="btn orange" onclick="addThinking()">+ Add</button><button class="btn" onclick="pickPhoto()">📸 Photo</button><button class="btn" onclick="pickVideo()">🎥 Video</button></div></div>'; }
+  h += '<div class="sec">💭 Thinking - '+nm+' ki ('+THINKINGS.length+')</div>';
+  h += '<div class="sec">🟢 Present / Aaj ('+s.present.length+')</div>' + listHTML(s.present, "Aaj ki koi Thinking nahi");
+  h += '<div class="sec">🔮 Future / Aane wali ('+s.future.length+')</div>' + listHTML(s.future, "Future ki koi Thinking nahi");
+  h += '<div class="sec">📌 Past / Purani ('+s.past.length+')</div>' + listHTML(s.past, "Past ki koi Thinking nahi");
+  document.getElementById("tabThinking").innerHTML = h;
+}
+
+function renderMessages(){
+  var arr = MSGS.filter(function(m){ return !m.boxOwner || String(m.boxOwner) === String(msgOwner()); }).slice().sort(function(a,b){ return (b.time||0)-(a.time||0); });
+  var s = split3(arr);
+  var h = '';
+  if(isOwnerNow()){
+    h = '<div class="card"><div class="row"><input class="input" id="msgInput" placeholder="Message likho..."><button class="btn orange" onclick="sendMsg1st()">💬 Send</button><button class="btn" onclick="tagMsg()">🏷️ Tag</button><button class="btn" onclick="pickPhoto()">📸 Photo</button><button class="btn" onclick="pickVideo()">🎥 Video</button></div></div>';
+  }
+  h += '<div class="sec">🟢 Present / Aaj - Message ('+s.present.length+')</div>' + listHTML(s.present, "Aaj ka koi message nahi");
+  h += '<div class="sec">🔮 Future - Message ('+s.future.length+')</div>' + listHTML(s.future, "Future ka koi message nahi");
+  h += '<div class="sec">📌 Past / Purane Message ('+s.past.length+')</div>' + listHTML(s.past, "Koi message nahi");
+  var carr = COMMENTS.slice().sort(function(a,b){ return (b.time||0)-(a.time||0); });
+  h += '<div class="sec">💬 2nd Grid - Sab Friends ke Comments ('+carr.length+')</div>';
+  if(!carr.length) h += '<div class="empty">Koi comment nahi</div>';
+  carr.forEach(function(m){ h += cardHTML(m,true); });
+  h += '<div class="card"><div class="row"><input class="input" id="commentInput" placeholder="2nd Grid me Comment likho..."><button class="btn orange" onclick="sendComment()">💬 Comment</button><button class="btn" onclick="tagMsg()">🏷️ Tag</button><button class="btn" onclick="pickPhoto()">📸 Photo</button><button class="btn" onclick="pickVideo()">🎥 Video</button></div></div>';
+  document.getElementById("tabMessages").innerHTML = h;
+}
+
+// Dobara render karo taaki naya wala dikhe
+try{ renderAll(); }catch(e){}
+try{ showTab("d"); }catch(e){}
+</script>
+</body>
 </body>
 </html>
