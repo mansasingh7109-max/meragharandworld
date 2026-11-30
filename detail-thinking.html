@@ -4,6 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Detail / Thinking</title>
+<!-- CHROME CACHE FIX -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
@@ -12,7 +16,7 @@ body{background:#fff8f0;color:#333}
 #hdr{background:#e65100;color:#fff;padding:14px 16px;display:flex;align-items:center;position:sticky;top:0;z-index:10}
 #hdr button{background:#fff;color:#e65100;border:none;min-width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:bold;margin-right:12px;cursor:pointer}
 #hdr b{font-size:18px;flex:1}
-.wrap{max-width:600px;margin:0 auto;padding:12px}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .btn{border:1px solid #ddd;background:#f5f5f5;padding:7px 12px;border-radius:20px;font-size:13px;margin:3px 2px;cursor:pointer}
 .btn.orange{background:#e65100;color:#fff;border-color:#e65100}
@@ -25,16 +29,19 @@ body{background:#fff8f0;color:#333}
 .empty{text-align:center;color:#aaa;padding:30px}
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;background:#e8f5e9;color:#2e7d32}
 body.visitor-mode .owner-only{display:none !important}
+.cols{display:flex;gap:12px;align-items:flex-start}
+.col{flex:1;min-width:0}
+@media(max-width:600px){ .cols{flex-direction:column} .col{width:100%} }
+.col-head{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);font-weight:bold;color:#e65100;text-align:center}
 </style>
 <script>
-// SABSE PEHLE - dost ki ID bacha lo, connect.js ke ?uid= mitane se pehle
 try{
   var _m = location.search.match(/[?&](uid|cid)=([^&]+)/);
   if(_m){ sessionStorage.setItem("VIEW_OWNER_UID", decodeURIComponent(_m[2])); }
 }catch(e){}
 </script>
-<script src="connect.js"></script>
-<script src="user-fix.js"></script>
+<script src="connect.js?v=99"></script>
+<script src="user-fix.js?v=99"></script>
 </head>
 <body>
 <div id="hdr"><button onclick="history.back()">←</button><b id="ttl">📝 Detail / Thinking</b></div>
@@ -48,35 +55,51 @@ try{
 <div class="card owner-only">
 <div class="row"><input class="input" id="detailInput" placeholder="Detail likho..."><button class="btn orange" onclick="addDetail()">+ Add Detail</button></div>
 <div class="row" style="margin-top:8px"><input class="input" id="thinkingInput" placeholder="Thinking likho..."><button class="btn orange" onclick="addThinking()">+ Add Thinking</button></div>
-<div style="font-size:12px;color:#666;margin-top:6px">Add sirf apni Timeline me dikhega. Dost ki Timeline me sirf dekh sakte ho.</div>
 </div>
 
-<div class="sec" id="secD">📝 Detail (0)</div>
-<div id="detailList"><div class="empty">⏳ Detail load ho raha hai...</div></div>
-
-<div class="sec" id="secT">💭 Thinking (0)</div>
-<div id="thinkingList"><div class="empty">⏳ Thinking load ho raha hai...</div></div>
+<div class="cols">
+  <div class="col">
+    <div class="col-head" id="secD">📝 Detail (0)</div>
+    <div id="detailList"><div class="empty">⏳ Detail load ho raha hai...</div></div>
+  </div>
+  <div class="col">
+    <div class="col-head" id="secT">💭 Thinking (0)</div>
+    <div id="thinkingList"><div class="empty">⏳ Thinking load ho raha hai...</div></div>
+  </div>
+</div>
 </div>
 
 <script>
-var FIREBASE_CONFIG = { apiKey: "AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA", authDomain: "santramarketshoppingmall.firebaseapp.com", databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com", projectId: "santramarketshoppingmall", storageBucket: "santramarketshoppingmall.firebasestorage.app", messagingSenderId: "398490252924", appId: "1:398490252924:web:4b6f73b48d28e1c23b7bf9", measurementId: "G-M3YK28NTT0" };
+// ===== FIREBASE CONFIG - TUMHARI KEY, ACHE SE DALI HUI =====
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA",
+  authDomain: "santramarketshoppingmall.firebaseapp.com",
+  databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com",
+  projectId: "santramarketshoppingmall",
+  storageBucket: "santramarketshoppingmall.firebasestorage.app",
+  messagingSenderId: "398490252924",
+  appId: "1:398490252924:web:4b6f73b48d28e1c23b7bf9",
+  measurementId: "G-M3YK28NTT0"
+};
+
 var _fbDb = null;
 function refreshFbDb(){
   try{
     if(window._fbDb){ _fbDb = window._fbDb; return true; }
     if(window.firebase && firebase.apps && firebase.apps.length>0){ _fbDb = firebase.database(); window._fbDb = _fbDb; return true; }
-    if(window.firebase){ if(!firebase.apps || firebase.apps.length===0) firebase.initializeApp(FIREBASE_CONFIG); _fbDb = firebase.database(); window._fbDb = _fbDb; return true; }
+    if(window.firebase){
+      if(!firebase.apps || firebase.apps.length===0) firebase.initializeApp(FIREBASE_CONFIG);
+      _fbDb = firebase.database(); window._fbDb = _fbDb; return true;
+    }
   }catch(e){ _fbDb = null; }
   return false;
 }
 refreshFbDb();
 function waitFb(cb, n){
   if(refreshFbDb()){ cb(); return; }
-  if(n>20) return;
+  if(n>40) return;
   setTimeout(function(){ waitFb(cb, (n||0)+1); }, 300);
 }
-
-// YE 2 FUNCTION HI ASLI FIX HAI - pehle ye apni ID ko owner samajh lete the
 function getMyUid(){
   try{
     var m = location.search.match(/[?&]login=([^&]+)/);
@@ -85,14 +108,11 @@ function getMyUid(){
   }catch(e){ return ""; }
 }
 function getOwnerUid(){
-  // 1. sessionStorage - connect.js ke uid mitane ke baad bhi dost ki ID yahin milegi
   try{ var s = sessionStorage.getItem("VIEW_OWNER_UID") || ""; if(s) return s; }catch(e){}
-  // 2. URL
   try{
     var m = location.search.match(/[?&](uid|cid|owner)=([^&]+)/);
     if(m) return decodeURIComponent(m[2]);
   }catch(e){}
-  // 3. akhri me apni ID - sirf jab dost ki ID kahin nahi mili
   return getMyUid();
 }
 function isOwnerNow(){ var a = getMyUid(), b = getOwnerUid(); return !!(a && b && a===b); }
@@ -107,7 +127,7 @@ function toArr(v){
 function norm(o){
   if(!o) return null;
   if(typeof o==="string") o={text:o};
-  var txt = o.text || o.detail || o.thinking || o.msg || "";
+  var txt = o.text || o.detail || o.thinking || o.msg || o.message || "";
   if(!txt) return null;
   var tm = o.time || o.createdAt || o.timestamp || 0;
   if(!tm && o.date){ try{ var p=String(o.date).split("-"); var d=null; if(p.length===3 && p[0].length===4) d=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]),12,0,0); else if(p.length===3) d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]),12,0,0); if(d) tm=d.getTime(); }catch(e){} }
@@ -120,36 +140,49 @@ function dedup(arr){
   (arr||[]).forEach(function(r){ var m=norm(r); if(!m) return; var k=(m.text||"")+"|"+(m.time||""); if(seen[k]) return; seen[k]=1; out.push(m); });
   return out;
 }
-
+function tryLocal(key){
+  try{ var v = localStorage.getItem(key); if(!v) return []; var j = JSON.parse(v); if(Array.isArray(j)) return j; if(j && typeof j==="object") return Object.keys(j).map(function(k){ return j[k]; }); }catch(e){}
+  return [];
+}
 var DETAILS=[], THINKINGS=[], FRIEND=null;
-
 function loadAll(){
   var owner = getOwnerUid();
   var mine = isOwnerNow();
-  // Visitor ho to apna Local mat milao - sirf dost ka Firebase dikhega
+  var dLocal = [], tLocal = [];
+  if(owner){
+    dLocal = dLocal.concat(tryLocal("customer_details_"+owner));
+    tLocal = tLocal.concat(tryLocal("customer_thinkings_"+owner));
+  }
+  dLocal = dLocal.concat(tryLocal("customer_details"));
+  tLocal = tLocal.concat(tryLocal("customer_thinkings"));
+  try{
+    var pp = JSON.parse(localStorage.getItem("my_profile")||"{}");
+    if(pp.details) dLocal = dLocal.concat(toArr(pp.details));
+    if(pp.thinkings) tLocal = tLocal.concat(toArr(pp.thinkings));
+    if(pp.profileName || pp.name){
+      FRIEND = { profileName: pp.profileName||pp.name, mobile: pp.mobile||pp.phone||"", email: pp.email||"" };
+    }
+  }catch(e){}
   if(mine){
-    try{ DETAILS = dedup(JSON.parse(localStorage.getItem("customer_details_"+owner)||"[]")); }catch(e){ DETAILS=[]; }
-    try{ THINKINGS = dedup(JSON.parse(localStorage.getItem("customer_thinkings_"+owner)||"[]")); }catch(e){ THINKINGS=[]; }
+    DETAILS = dedup(dLocal);
+    THINKINGS = dedup(tLocal);
   } else {
-    DETAILS=[]; THINKINGS=[];
+    DETAILS = []; THINKINGS = [];
   }
   render();
   waitFb(function(){
     if(!_fbDb || !owner) return;
-    // 1. Profile - naam / mobile dost ka
     _fbDb.ref("customer_profiles/"+owner).once("value").then(function(s){
-      var P = s.val()||{}; FRIEND = P;
+      var P = s.val()||{}; if(P.profileName||P.name||P.mobile||P.details||P.thinkings) FRIEND = P;
       if(P.details) DETAILS = dedup(DETAILS.concat(toArr(P.details)));
       if(P.thinkings) THINKINGS = dedup(THINKINGS.concat(toArr(P.thinkings)));
       render();
     }).catch(function(){});
-    // 2. Detail - dost ki ID se
     _fbDb.ref("customer_details/"+owner).once("value").then(function(s){
       var a=[]; s.forEach(function(c){ a.push(c.val()); });
       if(a.length) DETAILS = dedup(DETAILS.concat(a));
       render();
     }).catch(function(){});
-    // 3. Thinking - dost ki ID se
     _fbDb.ref("customer_thinkings/"+owner).once("value").then(function(s){
       var a=[]; s.forEach(function(c){ a.push(c.val()); });
       if(a.length) THINKINGS = dedup(THINKINGS.concat(a));
@@ -157,25 +190,21 @@ function loadAll(){
     }).catch(function(){});
   });
 }
-
 function cardHTML(m){
   var nm = "";
   if(FRIEND && (FRIEND.profileName||FRIEND.name)) nm = FRIEND.profileName||FRIEND.name;
   else if(m.senderName) nm = m.senderName;
-  else if(isOwnerNow()){
-    try{ var pp=JSON.parse(localStorage.getItem("my_profile")||"{}"); nm = pp.profileName||pp.name||""; }catch(e){}
-  }
+  else if(isOwnerNow()){ try{ var pp=JSON.parse(localStorage.getItem("my_profile")||"{}"); nm = pp.profileName||pp.name||""; }catch(e){} }
   var likeN = Array.isArray(m.likes) ? m.likes.length : (m.likes||0);
   var cmtN = Array.isArray(m.comments) ? m.comments.length : (m.comments||0);
   var h = '<div class="card"><div><span class="msg-name">'+esc(nm)+':</span> <span style="font-size:15px">'+esc(m.text)+'</span> <span class="pill">🌍 '+esc(m.privacy||"Public")+'</span></div>';
   h += '<div class="msg-date">📅 '+fmtDT(m.time)+'</div>';
   h += '<div class="row" style="margin-top:8px"><button class="btn">❤️ Like ('+likeN+')</button><button class="btn">💬 Comment ('+cmtN+')</button>';
-  if(isOwnerNow()) h += '<button class="btn" onclick="editOne(this,'+(m.time||0)+')">✏️ Edit</button>';
+  if(isOwnerNow()) h += '<button class="btn">✏️ Edit</button>';
   h += '</div></div>';
   return h;
 }
 function render(){
-  var owner = getOwnerUid();
   var mine = isOwnerNow();
   document.body.classList.toggle("visitor-mode", !mine);
   var nm = "", mo = "";
@@ -184,8 +213,8 @@ function render(){
   document.getElementById("pName").textContent = nm || "Loading...";
   document.getElementById("pMobile").textContent = "📱 " + (mo || "-");
   document.getElementById("ttl").textContent = "📝 " + (nm||"Friend") + " - Detail / Thinking";
-  document.getElementById("secD").textContent = "📝 Detail - " + (nm||"Friend") + " ki (" + DETAILS.length + ")";
-  document.getElementById("secT").textContent = "💭 Thinking - " + (nm||"Friend") + " ki (" + THINKINGS.length + ")";
+  document.getElementById("secD").textContent = "📝 Detail (" + DETAILS.length + ")";
+  document.getElementById("secT").textContent = "💭 Thinking (" + THINKINGS.length + ")";
   var d = DETAILS.slice().sort(function(a,b){ return (b.time||0)-(a.time||0); });
   var t = THINKINGS.slice().sort(function(a,b){ return (b.time||0)-(a.time||0); });
   document.getElementById("detailList").innerHTML = d.length ? d.map(cardHTML).join("") : '<div class="empty">Koi detail entry nahi</div>';
@@ -199,6 +228,7 @@ function addDetail(){
   try{ var pp=JSON.parse(localStorage.getItem("my_profile")||"{}"); m.senderName = pp.profileName||pp.name||""; }catch(e){}
   DETAILS.unshift(m);
   try{ localStorage.setItem("customer_details_"+owner, JSON.stringify(DETAILS)); }catch(e){}
+  try{ localStorage.setItem("customer_details", JSON.stringify(DETAILS)); }catch(e){}
   refreshFbDb(); if(_fbDb){ try{ _fbDb.ref("customer_details/"+owner).set(DETAILS); }catch(e){} try{ _fbDb.ref("customer_profiles/"+owner+"/details").set(DETAILS); }catch(e){} }
   inp.value=""; render();
 }
@@ -210,10 +240,10 @@ function addThinking(){
   try{ var pp=JSON.parse(localStorage.getItem("my_profile")||"{}"); m.senderName = pp.profileName||pp.name||""; }catch(e){}
   THINKINGS.unshift(m);
   try{ localStorage.setItem("customer_thinkings_"+owner, JSON.stringify(THINKINGS)); }catch(e){}
+  try{ localStorage.setItem("customer_thinkings", JSON.stringify(THINKINGS)); }catch(e){}
   refreshFbDb(); if(_fbDb){ try{ _fbDb.ref("customer_thinkings/"+owner).set(THINKINGS); }catch(e){} try{ _fbDb.ref("customer_profiles/"+owner+"/thinkings").set(THINKINGS); }catch(e){} }
   inp.value=""; render();
 }
-function editOne(el, t){ alert("Edit - is entry ko apni Timeline se Edit karo"); }
 loadAll();
 </script>
 </body>

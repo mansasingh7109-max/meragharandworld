@@ -4,6 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Timeline</title>
+<!-- UPDATE - CHROME CACHE FIX, purana kuch delete nahi kiya -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
@@ -57,9 +61,15 @@ try{
   else{ sessionStorage.removeItem("VIEW_OWNER_UID"); }
 }catch(e){}
 </script>
+<!-- OLD CODE PRESERVED:
 <script src="connect.js"></script>
 <script src="user-fix.js"></script>
 <script src="detail-thinking.js"></script>
+-->
+<!-- UPDATE: ?v=100 - Chrome purani file na khole -->
+<script src="connect.js?v=100"></script>
+<script src="user-fix.js?v=100"></script>
+<script src="detail-thinking.js?v=100"></script>
 <script>
 window.UDSAVE = (function(){
   function q(k){ try{ return new URLSearchParams(location.search).get(k)||""; }catch(e){ return ""; } }
@@ -98,7 +108,20 @@ window.UDSAVE = (function(){
 <input type="file" id="photoFile" accept="image/*" multiple style="display: none" />
 <input type="file" id="videoFile" accept="video/*" multiple style="display: none" />
 <script>
-var FIREBASE_CONFIG = { apiKey: "AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA", authDomain: "santramarketshoppingmall.firebaseapp.com", databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com", projectId: "santramarketshoppingmall", storageBucket: "santramarketshoppingmall.firebasestorage.app", messagingSenderId: "398490252924", appId: "1:398490252924:web:4b6f73b48d28e1c23b7bf9", measurementId: "G-M3YK28NTT0" };
+// ===== FIREBASE CONFIG =====
+// OLD CODE PRESERVED:
+// var FIREBASE_CONFIG = { apiKey: "AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA", authDomain: "santramarketshoppingmall.firebaseapp.com", databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com", projectId: "santramarketshoppingmall", storageBucket: "santramarketshoppingmall.firebasestorage.app", messagingSenderId: "398490252924", appId: "1:398490252924:web:4b6f73b48d28e1c23b7bf9", measurementId: "G-M3YK28NTT0" };
+// UPDATE: wahi key, ache se format karke
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA",
+  authDomain: "santramarketshoppingmall.firebaseapp.com",
+  databaseURL: "https://santramarketshoppingmall-default-rtdb.firebaseio.com",
+  projectId: "santramarketshoppingmall",
+  storageBucket: "santramarketshoppingmall.firebasestorage.app",
+  messagingSenderId: "398490252924",
+  appId: "1:398490252924:web:4b6f73b48d28e1c23b7bf9",
+  measurementId: "G-M3YK28NTT0"
+};
 // OLD CODE PRESERVED:
 // var _fbDb = null;
 // try { firebase.initializeApp(FIREBASE_CONFIG); _fbDb = firebase.database(); } catch (e) {}
@@ -113,10 +136,16 @@ function refreshFbDb(){
   return false;
 }
 refreshFbDb();
-// UPDATE: Firebase ready hone tak wait karo, warna localhost me khali dikhega
+// OLD CODE PRESERVED:
+// function waitFb(cb, n){
+//   if(refreshFbDb()){ cb(); return; }
+//   if(n>20) return;
+//   setTimeout(function(){ waitFb(cb, (n||0)+1); }, 300);
+// }
+// UPDATE: 20 se 40 kiya, Chrome me der se aane wale Firebase ka wait ho sake
 function waitFb(cb, n){
   if(refreshFbDb()){ cb(); return; }
-  if(n>20) return; // 20 baar try karke chhod do, Local wala to dikhega hi
+  if(n>40) return;
   setTimeout(function(){ waitFb(cb, (n||0)+1); }, 300);
 }
 function getLoginUid() { var m = location.search.match(/[?&]login=([^&]+)/); return m ? decodeURIComponent(m[1]) : ""; }
@@ -178,17 +207,34 @@ function dedupNorm(arr){
   return out;
 }
 function collect(arr) { var out = []; (arr || []).forEach(function (m) { if (m && m.text) out.push(m); }); return out; }
-// UPDATE - SAVE ALL USER: har user ka data uske naam + ID ke hisab se, 3 jagah - Local + customer_details/ID + customer_profiles/ID/details
+// OLD CODE PRESERVED:
+// function saveDetailsAll(){
+//   var owner = msgOwner(); if(!owner) return;
+//   refreshFbDb();
+//   try{ localStorage.setItem("customer_details_"+owner, JSON.stringify(DETAILS)); }catch(e){}
+//   if(_fbDb){ try{ _fbDb.ref("customer_details/"+owner).set(DETAILS); }catch(e){} try{ _fbDb.ref("customer_profiles/"+owner+"/details").set(DETAILS); }catch(e){} }
+// }
+// UPDATE - SAVE ALL USER: purana wala upar comment me, neeche wala plain key me bhi save karega taaki Chrome me bhi dikhe
 function saveDetailsAll(){
   var owner = msgOwner(); if(!owner) return;
   refreshFbDb();
   try{ localStorage.setItem("customer_details_"+owner, JSON.stringify(DETAILS)); }catch(e){}
+  try{ localStorage.setItem("customer_details", JSON.stringify(DETAILS)); }catch(e){}
   if(_fbDb){ try{ _fbDb.ref("customer_details/"+owner).set(DETAILS); }catch(e){} try{ _fbDb.ref("customer_profiles/"+owner+"/details").set(DETAILS); }catch(e){} }
 }
+// OLD CODE PRESERVED:
+// function saveThinkingsAll(){
+//   var owner = msgOwner(); if(!owner) return;
+//   refreshFbDb();
+//   try{ localStorage.setItem("customer_thinkings_"+owner, JSON.stringify(THINKINGS)); }catch(e){}
+//   if(_fbDb){ try{ _fbDb.ref("customer_thinkings/"+owner).set(THINKINGS); }catch(e){} try{ _fbDb.ref("customer_profiles/"+owner+"/thinkings").set(THINKINGS); }catch(e){} }
+// }
+// UPDATE: purana wala upar comment me, neeche wala plain key me bhi save karega
 function saveThinkingsAll(){
   var owner = msgOwner(); if(!owner) return;
   refreshFbDb();
   try{ localStorage.setItem("customer_thinkings_"+owner, JSON.stringify(THINKINGS)); }catch(e){}
+  try{ localStorage.setItem("customer_thinkings", JSON.stringify(THINKINGS)); }catch(e){}
   if(_fbDb){ try{ _fbDb.ref("customer_thinkings/"+owner).set(THINKINGS); }catch(e){} try{ _fbDb.ref("customer_profiles/"+owner+"/thinkings").set(THINKINGS); }catch(e){} }
 }
 function loadAll() {
@@ -317,7 +363,10 @@ if(isOwnerNow()){
   h += '<div class="sec">📌 1st Grid - Message (' + past.length + ')</div>';
   if (!past.length) h += '<div class="empty">Koi message nahi</div>';
   past.forEach(function (m) { h += cardHTML(m, false); });
-  var carr = COMMENTS.slice().sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
+  // OLD CODE PRESERVED:
+  // var carr = COMMENTS.slice().sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
+  // UPDATE: Comments bhi sirf isi owner ke - dost ki Timeline me tumhara wala na dikhe
+  var carr = COMMENTS.filter(function(m){ return !m.boxOwner || !m.owner || String(m.boxOwner) === String(msgOwner()) || String(m.owner) === String(msgOwner()); }).slice().sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
   h += '<div class="sec">💬 2nd Grid - Sab Friends ke Comments (' + carr.length + ")</div>";
   if (!carr.length) h += '<div class="empty">Koi comment nahi</div>';
   carr.forEach(function (m) { h += cardHTML(m, true); });
@@ -446,12 +495,12 @@ function closeBtnBox() { var p = document.getElementById("btnBoxPopup"); if (p) 
 loadAll();
 showTab("m");
 </script>
-<script src="privacy.js"></script>
-<script src="friend-timeline-rules.js"></script>
-<script src="2nd-grid-name-fix.js"></script>
-<script src="1st-grid-owner-only.js"></script>
-<script src="photo-video-upload.js"></script>
-<script src="2nd-grid-comment-permission.js"></script>
+<script src="privacy.js?v=100"></script>
+<script src="friend-timeline-rules.js?v=100"></script>
+<script src="2nd-grid-name-fix.js?v=100"></script>
+<script src="1st-grid-owner-only.js?v=100"></script>
+<script src="photo-video-upload.js?v=100"></script>
+<script src="2nd-grid-comment-permission.js?v=100"></script>
 <script>(function(){ function isV(){ try{ var v=sessionStorage.getItem("VIEW_OWNER_UID")||""; var l=""; try{ l=localStorage.getItem("auth_uid")||""; }catch(e){} if(v&&l&&v!==l) return true; }catch(e){} try{ var q=new URLSearchParams(location.search); var l2=q.get("login")||""; var u=q.get("uid")||q.get("cid")||""; if(l2&&u&&l2!==u) return true; }catch(e){} return document.body.classList.contains("visitor-mode"); } function hideK(){ if(!isV()) return; ["kaunDekhegaCard","profileBtns"].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display="none"; }); } setInterval(hideK, 500); setTimeout(hideK, 500); })();</script>
 <div id="commentPopup" style="display:none;position:fixed;left:12px;right:12px;bottom:20px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:9999;">
 <div style="display:flex;justify-content:space-between;"><b>💬 Comment</b><button class="btn" onclick="closeCommentPopup()">✖️</button></div>
@@ -513,7 +562,7 @@ showTab("m");
   };
 })();
 </script>
-<script src="photo-video-upload.js"></script>
+<script src="photo-video-upload.js?v=100"></script>
 <script>
 (function(){
   function isDummy(fn){ try{ return fn && fn.toString().indexOf("neeche wale")!==-1; }catch(e){ return false; } }
