@@ -267,5 +267,195 @@ function loadAll(){
 loadAll();
 showTab("d");
 </script>
+
+
+
+
+
+<script>
+// FIX: Purana data Firebase se uthao - har naam, har dibbi se
+// OLD CODE delete nahi kiya, ye sirf chhuta hua purana data bhar dega
+(function(){
+  function getOwner(){
+    try{
+      if(typeof msgOwner==="function") return msgOwner();
+      return localStorage.getItem("auth_uid")||"";
+    }catch(e){ return ""; }
+  }
+  function pickText(o){
+    if(!o) return "";
+    if(typeof o==="string") return o;
+    // Purana data alag-alag naam se save hua hai - sab naam try karo
+    var keys=["text","detail","details","thinking","thinkings","msg","message","value","content","title","desc","data"];
+    for(var i=0;i<keys.length;i++){
+      var v=o[keys[i]];
+      if(typeof v==="string" && v.trim()) return v.trim();
+    }
+    return "";
+  }
+  function pickTime(o){
+    if(!o || typeof o!=="object") return Date.now();
+    return o.time || o.createdAt || o.timestamp || o.updatedAt || o.dateTime || Date.now();
+  }
+  function pickPrivacy(o){
+    if(o && o.privacy) return o.privacy;
+    if(o && o.vis) return o.vis;
+    return "Public";
+  }
+  function normalize(o, from){
+    var txt=pickText(o);
+    if(!txt) return null;
+    return {
+      text: txt,
+      senderUid: (o&&o.senderUid) || (o&&o.uid) || getOwner(),
+      senderName: (o&&o.senderName) || (o&&o.who) || (o&&o.name) || "",
+      who: (o&&o.who) || (o&&o.senderName) || "",
+      time: pickTime(o),
+      date: (o&&o.date) || new Date(pickTime(o)).toISOString().slice(0,10),
+      privacy: pickPrivacy(o),
+      likes: (o&&o.likes) || [],
+      comments: (o&&o.comments) || [],
+      boxOwner: getOwner(),
+      _from: from
+    };
+  }
+  function dedup2(arr){
+    var seen={}, res=[];
+    (arr||[]).forEach(function(m){
+      if(!m || !m.text) return;
+      var k=(m.text||"")+"|"+(m.time||"");
+      if(seen[k]) return; seen[k]=1; res.push(m);
+    });
+    return res;
+  }
+  // 1. LocalStorage - har key jisme detail / thinking likha ho
+  function rescueLocal(){
+    try{
+      var d=[], t=[];
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(!k) continue;
+        var lk=k.toLowerCase();
+        var isD = lk.indexOf("detail")!==-1;
+        var isT = lk.indexOf("think")!==-1;
+        if(!isD && !isT) continue;
+        try{
+          var v=JSON.parse(localStorage.getItem(k)||"");
+          if(typeof v==="string") v=[v];
+          if(Array.isArray(v)){
+            v.forEach(function(o){
+              var n=normalize(o, "local:"+k);
+              if(n){ if(isD) d.push(n); if(isT) t.push(n); }
+            });
+          }else if(v && typeof v==="object"){
+            // Object me ek-ek karke pada ho to
+            Object.keys(v).forEach(function(kk){
+              var n=normalize(v[kk], "local:"+k);
+              if(n){ if(isD) d.push(n); if(isT) t.push(n); }
+            });
+            var n2=normalize(v, "local:"+k);
+            if(n2){ if(isD) d.push(n2); if(isT) t.push(n2); }
+          }
+        }catch(e){}
+      }
+      if(typeof DETAILS!=="undefined") DETAILS=dedup2(DETAILS.concat(d));
+      if(typeof THINKINGS!=="undefined") THINKINGS=dedup2(THINKINGS.concat(t));
+      if(typeof renderAll==="function") renderAll();
+    }catch(e){}
+  }
+  // 2. Firebase - poora Firebase scan karo, sirf is User ka data lo
+  function rescueFirebase(){
+    try{
+      var owner=getOwner(); if(!owner) return;
+      var db=null; try{ db=window._fbDb || (window.firebase ? firebase.database() : null); }catch(e){}
+      if(!db) return;
+      // Purani alag-alag dibbi - sab ek saath try karo
+      var paths=[
+        "customer_details/"+owner,
+        "customer_thinkings/"+owner,
+        "customer_profiles/"+owner,
+        "customer_details",
+        "customer_thinkings",
+        "details/"+owner,
+        "thinkings/"+owner,
+        "timeline/"+owner,
+        "users/"+owner,
+        "profiles/"+owner
+      ];
+      var pending=paths.length;
+      function doneOne(){
+        pending--; if(pending===0 && typeof renderAll==="function") renderAll();
+      }
+      paths.forEach(function(p){
+        db.ref(p).once("value").then(function(s){
+          var val=s.val();
+          if(!val){ doneOne(); return; }
+          var d=[], t=[];
+          function walk(obj, path){
+            if(!obj) return;
+            if(typeof obj==="string"){
+              // Sirf string padi ho to - kis dibbi se aayi usse Detail / Thinking pehchano
+              var n=normalize(obj, p);
+              if(n){
+                if(p.indexOf("think")!==-1) t.push(n);
+                else d.push(n);
+              }
+              return;
+            }
+            if(Array.isArray(obj)){
+              obj.forEach(function(it){ walk(it, path); });
+              return;
+            }
+            if(typeof obj==="object"){
+              var txt=pickText(obj);
+              // Ye khud ek entry hai
+              if(txt){
+                var n2=normalize(obj, p);
+                if(n2){
+                  // Owner check - dusre ka data mat lo
+                  var ou = obj.senderUid || obj.uid || obj.boxOwner || obj.owner || "";
+                  if(!ou || String(ou)===String(owner) || path.indexOf(owner)!==-1){
+                    if(p.indexOf("think")!==-1) t.push(n2);
+                    else if(p.indexOf("detail")!==-1) d.push(n2);
+                    else {
+                      // Profile ke andar details / thinkings alag hain, wahan se bhi lo
+                      if(obj.details || obj.thinkings){ /* neeche walk karega */ }
+                      else d.push(n2);
+                    }
+                  }
+                }
+              }
+              // Andar aur bhi ho sakta hai - sab me jao
+              Object.keys(obj).forEach(function(kk){
+                var low=kk.toLowerCase();
+                if(low==="details" || low==="detail"){
+                  var arr=obj[kk]; if(Array.isArray(arr)) arr.forEach(function(it){ var nn=normalize(it,p); if(nn) d.push(nn); });
+                  else if(arr && typeof arr==="object") Object.keys(arr).forEach(function(k2){ var nn=normalize(arr[k2],p); if(nn) d.push(nn); });
+                }else if(low==="thinkings" || low==="thinking"){
+                  var arr2=obj[kk]; if(Array.isArray(arr2)) arr2.forEach(function(it){ var nn=normalize(it,p); if(nn) t.push(nn); });
+                  else if(arr2 && typeof arr2==="object") Object.keys(arr2).forEach(function(k2){ var nn=normalize(arr2[k2],p); if(nn) t.push(nn); });
+                }else{
+                  walk(obj[kk], path+"/"+kk);
+                }
+              });
+            }
+          }
+          walk(val, p);
+          if(typeof DETAILS!=="undefined") DETAILS=dedup2(DETAILS.concat(d));
+          if(typeof THINKINGS!=="undefined") THINKINGS=dedup2(THINKINGS.concat(t));
+          doneOne();
+        }).catch(function(){ doneOne(); });
+      });
+    }catch(e){}
+  }
+  setTimeout(function(){ rescueLocal(); rescueFirebase(); }, 1000);
+  setTimeout(function(){ rescueLocal(); rescueFirebase(); }, 3500);
+})();
+</script>
+
+
+
+
+  
 </body>
 </html>
