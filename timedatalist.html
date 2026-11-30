@@ -58,6 +58,11 @@ body.visitor-mode .privacy-row { display: none !important; }
 /* UPDATE - Friend ki Timeline me Edit / Hide kabhi nahi dikhega */
 body.visitor-mode button[onclick*="editMsg"], body.visitor-mode button[onclick*="hideMsg"] { display: none !important; }
 </style>
+<script src="connect.js"></script>
+<script src="user-fix.js"></script>  
+
+<script src="detail-thinking.js"></script>
+
 
   
 <script>
@@ -80,9 +85,11 @@ window.UDSAVE = (function(){
 })();
 </script>
 </head>
-<body>
+
 <div id="hdr"><button onclick="history.back()">←</button><b id="ttl">📅 Manisha ki Timeline</b><span class="pill">🕐 Timeline</span></div>
-<div id="tabs"><button id="tD" onclick="showTab('d')">Detail</button><button id="tT" onclick="showTab('t')">Thinking</button><button id="tM" onclick="showTab('m')">Messages</button></div>
+<div id="tabs"><!-- OLD CODE waisa hi rahega -->
+<button onclick="location.href='detail-thinking.html?login='+localStorage.getItem('auth_uid')">📝 Detail / Thinking</button>
+  <button id="tD" onclick="showTab('d')">Detail</button><button id="tT" onclick="showTab('t')">Thinking</button><button id="tM" onclick="showTab('m')">Messages</button></div>
 <div class="wrap">
 <div class="card" id="profileBox">
 <div style="display: flex; gap: 10px"><span style="font-size: 24px">👤</span><div><div class="profile-name" id="pName">Manisha</div><div class="profile-line" id="pEmail">✉️ -</div><div class="profile-line" id="pMobile">📱 -</div><div><span class="pill">🌍 Public</span></div></div></div>
@@ -462,6 +469,6 @@ showTab("m");
 })();
 </script>
 
-  
+
 </body>
 </html>
