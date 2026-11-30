@@ -6,6 +6,7 @@
 <title>Detail / Thinking</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="connect.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#fff8f0;color:#333}
@@ -22,6 +23,8 @@ body{background:#fff8f0;color:#333}
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;background:#e8f5e9;color:#2e7d32}
 .btn{border:1px solid #ddd;background:#f5f5f5;padding:7px 12px;border-radius:20px;font-size:13px;margin:3px 2px;cursor:pointer}
 .btn.orange{background:#e65100;color:#fff;border-color:#e65100}
+.btn.on{background:#e65100;color:#fff;border-color:#e65100}
+.btn.liked{background:#ffebee;color:#e53935;border-color:#e53935}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .input{flex:1;min-width:140px;padding:10px 12px;border:1px solid #eee;border-radius:20px;font-size:14px}
 .avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:bold;flex-shrink:0}
@@ -30,6 +33,9 @@ body{background:#fff8f0;color:#333}
 .msg-date{font-size:13px;color:#e65100;font-weight:bold;margin:4px 0}
 .sec{font-size:16px;font-weight:bold;color:#e65100;margin:16px 0 10px}
 .empty{text-align:center;color:#aaa;padding:30px}
+.priv-row{font-size:12px;color:#666;margin-top:8px}
+.cmt{background:#fff8f0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.cmt b{font-size:13px}
 </style>
 </head>
 <body>
@@ -48,110 +54,257 @@ body{background:#fff8f0;color:#333}
 </div>
 
 <script>
-// detail-thinking.html - SIRF Detail / Thinking, Message box nahi hai
 var FIREBASE_CONFIG={apiKey:"AIzaSyApXIGoX071cYEvGbfhBF69DB9Kv5YlSMA",authDomain:"santramarketshoppingmall.firebaseapp.com",databaseURL:"https://santramarketshoppingmall-default-rtdb.firebaseio.com",projectId:"santramarketshoppingmall",storageBucket:"santramarketshoppingmall.firebasestorage.app",messagingSenderId:"398490252924",appId:"1:398490252924:web:4b6f73b48d28e1c23b7bf9",measurementId:"G-M3YK28NTT0"};
-var _fbDb=null; try{ firebase.initializeApp(FIREBASE_CONFIG); _fbDb=firebase.database(); }catch(e){}
+// UPDATE: connect.js pehle se Firebase chala chuka hai, dobara init mat karo
+var _fbDb=null;
+try{
+  if(window._fbDb){ _fbDb=window._fbDb; }
+  else if(window.firebase){ if(!firebase.apps || firebase.apps.length===0) firebase.initializeApp(FIREBASE_CONFIG); _fbDb=firebase.database(); }
+}catch(e){ _fbDb=null; }
 function getLoginUid(){ var m=location.search.match(/[?&]login=([^&]+)/); return m?decodeURIComponent(m[1]):""; }
-function getUid(){ var m=location.search.match(/[?&]uid=([^&]+)/); if(m) return decodeURIComponent(m[1]); m=location.search.match(/[?&]cid=([^&]+)/); return m?decodeURIComponent(m[1]):""; }
-function getMyUid(){ try{ var lg=getLoginUid(); if(lg){ try{ if(localStorage.getItem("auth_uid")!==lg) localStorage.setItem("auth_uid",lg); }catch(e){} return lg; } return localStorage.getItem("auth_uid")||""; }catch(e){ return ""; } }
-function msgOwner(){ var f=getUid(); if(f) return f; return getMyUid(); }
-function isOwnerNow(){ try{ return !!(getMyUid() && msgOwner() && getMyUid()===msgOwner()); }catch(e){ return false; } }
+// UPDATE: connect.js ?uid= hata deta hai, isliye owner hamesha login wali ID se lo
+function getMyUid(){ try{ if(typeof myUid==="function" && myUid()) return myUid(); var lg=getLoginUid(); if(lg){ try{ if(localStorage.getItem("auth_uid")!==lg) localStorage.setItem("auth_uid",lg); }catch(e){} return lg; } return localStorage.getItem("auth_uid")||""; }catch(e){ return ""; } }
+function msgOwner(){ return getMyUid(); }
+function isOwnerNow(){ return !!getMyUid(); }
 function isUidLike(s){ s=String(s||"").trim(); if(!s||s==="-") return false; if(s.indexOf("@")!==-1) return false; if(s.indexOf(" ")!==-1) return false; if(/^[A-Za-z0-9_-]{20,}$/.test(s)&&/[0-9]/.test(s)&&/[A-Za-z]/.test(s)) return true; return false; }
 function esc(t){ return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function fmtDT(ts){ try{ var d=new Date(ts||Date.now()); return String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }catch(e){ return ""; } }
-function tagOf(dateStr){ try{ var d=new Date(); var t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(!dateStr) return "📌 Past"; if(dateStr<t) return "📌 Past"; if(dateStr===t) return "🟢 Aaj / Present"; return "🔮 Future"; }catch(e){ return "📌 Past"; } }
 function getMyName(){ try{ var PP=JSON.parse(localStorage.getItem("my_profile")||"{}"); var n=PP.profileName||PP.name||""; if(n&&!isUidLike(n)) return n; }catch(e){} try{ var n2=localStorage.getItem("customer_name")||localStorage.getItem("my_name")||""; if(n2&&!isUidLike(n2)) return n2; }catch(e){} return ""; }
 
+var CUR_PRIVACY="Public"; try{ CUR_PRIVACY=localStorage.getItem("detail_thinking_privacy")||"Public"; }catch(e){}
+var CUR_CMT_PRIVACY="Public"; try{ CUR_CMT_PRIVACY=localStorage.getItem("detail_cmt_privacy")||"Public"; }catch(e){}
+function setPrivacy(v){ CUR_PRIVACY=v; try{ localStorage.setItem("detail_thinking_privacy",v); }catch(e){} renderAll(); }
+function setCmtPrivacy(v){ CUR_CMT_PRIVACY=v; try{ localStorage.setItem("detail_cmt_privacy",v); }catch(e){} renderAll(); }
+function privacyButtons(){
+  var opts=[["Public","🌍 Public"],["Friend","👥 Friend"],["Private","🔒 Private"],["Custom","⚙️ Custom"]];
+  var h='<div class="row"><b>👁️ Kaun dekhega?</b>';
+  opts.forEach(function(o){ h+='<button class="btn'+(CUR_PRIVACY===o[0]?" on":"")+'" onclick="setPrivacy(\''+o[0]+'\')">'+o[1]+'</button>'; });
+  h+='<span style="font-size:12px;color:#666">Abhi: '+CUR_PRIVACY+'</span></div>'; return h;
+}
+function cmtPrivacyButtons(){
+  var opts=[["Public","🌍 Public"],["Friend","👥 Friend"],["Private","🔒 Private"],["Custom","⚙️ Custom"]];
+  var h='<div class="row" style="font-size:12px"><b>Comment kaun dekhega?</b>';
+  opts.forEach(function(o){ h+='<button class="btn'+(CUR_CMT_PRIVACY===o[0]?" on":"")+'" onclick="setCmtPrivacy(\''+o[0]+'\')">'+o[1]+'</button>'; });
+  h+='</div>'; return h;
+}
+
 var FRIEND_DATA=null, DETAILS=[], THINKINGS=[];
-function dedup(arr){ var seen={}, res=[]; (arr||[]).forEach(function(m){ if(!m) return; if(typeof m==="string") m={text:m,time:Date.now(),date:new Date().toISOString().slice(0,10)}; if(!m.text) return; var k=(m.text||"")+"|"+(m.time||""); if(seen[k]) return; seen[k]=1; res.push(m); }); return res; }
-function split3(arr){ var past=[], present=[], future=[]; (arr||[]).slice().sort(function(a,b){ return (b.time||0)-(a.time||0); }).forEach(function(m){ var t=tagOf(m.date); if(t.indexOf("Future")!==-1) future.push(m); else if(t.indexOf("Present")!==-1||t.indexOf("Aaj")!==-1) present.push(m); else past.push(m); }); return {past:past,present:present,future:future}; }
-function listHTML(arr, emptyText){ if(!arr.length) return '<div class="empty">'+emptyText+'</div>'; var h=""; arr.forEach(function(m){ h+=cardHTML(m); }); return h; }
-function cardHTML(m){
-  var nm = (m.senderName && !isUidLike(m.senderName)) ? m.senderName : (m.who && !isUidLike(m.who) ? m.who : ((FRIEND_DATA&&FRIEND_DATA.profileName)?FRIEND_DATA.profileName:getMyName()));
+var EDITING=null;
+var SHOW_CMT={};
+
+// UPDATE: Purana format {date, text, vis} ko naye format {time, text, privacy} me badlo
+// date "2026-11-30" ko time me badlo, Date.now() mat lagao - warna purana bhi aaj ka lagega
+function normalizeOne(o){
+  if(!o) return null;
+  if(typeof o==="string") o={text:o};
+  var txt=o.text||o.detail||o.thinking||o.msg||o.message||o.value||o.content||"";
+  if(!txt) return null;
+  var tm=o.time||o.createdAt||o.timestamp||o.updatedAt||0;
+  if(!tm && o.date){
+    // o.date "2026-11-30" ya "30-11-2026" dono chalega
+    try{
+      var p=String(o.date).split("-");
+      var d=null;
+      if(p.length===3 && p[0].length===4) d=new Date(p[0], parseInt(p[1])-1, parseInt(p[2]));
+      else if(p.length===3) d=new Date(p[2], parseInt(p[1])-1, parseInt(p[0]));
+      if(d && !isNaN(d.getTime())) tm=d.getTime();
+    }catch(e){}
+  }
+  if(!tm) tm=Date.now();
+  // vis "public" -> privacy "Public", vis "private" -> "Private"
+  var pr=o.privacy||"";
+  if(!pr && o.vis) pr = (o.vis==="public"?"Public":(o.vis==="private"?"Private":"Public"));
+  if(!pr) pr="Public";
+  return {text:txt, senderUid:o.senderUid||o.uid||getMyUid(), senderName:o.senderName||o.who||o.name||"", who:o.who||o.senderName||"", time:tm, date:o.date||new Date(tm).toISOString().slice(0,10), privacy:pr, vis:pr.toLowerCase(), likes:o.likes||[], comments:o.comments||[], boxOwner:getMyUid(), photo:o.photo||""};
+}
+function dedup(arr){
+  var seen={}, res=[];
+  (arr||[]).forEach(function(raw){
+    var m=normalizeOne(raw); if(!m) return;
+    // Purane wale me time nahi tha, to text+date se pehchano - warna duplicate banega
+    var k=(m.text||"")+"|"+(m.date||"");
+    if(seen[k]) return; seen[k]=1; res.push(m);
+  });
+  return res;
+}
+function getArr(type){ return type==="d" ? DETAILS : THINKINGS; }
+function saveBoth(){
+  var owner=msgOwner();
+  // Naya + purana dono ek hi format me save karo, taaki profile wali file ko bhi mile
+  var dSave=DETAILS.map(function(m){ return {date:m.date, text:m.text, vis:(m.privacy||"Public").toLowerCase(), privacy:m.privacy||"Public", time:m.time, senderUid:m.senderUid, senderName:m.senderName, likes:m.likes||[], comments:m.comments||[]}; });
+  var tSave=THINKINGS.map(function(m){ return {date:m.date, text:m.text, vis:(m.privacy||"Public").toLowerCase(), privacy:m.privacy||"Public", time:m.time, senderUid:m.senderUid, senderName:m.senderName, likes:m.likes||[], comments:m.comments||[]}; });
+  try{ localStorage.setItem("customer_details_"+owner, JSON.stringify(dSave)); }catch(e){}
+  try{ localStorage.setItem("customer_thinkings_"+owner, JSON.stringify(tSave)); }catch(e){}
+  try{ localStorage.setItem("customer_details", JSON.stringify(dSave)); }catch(e){}
+  try{ localStorage.setItem("customer_thinkings", JSON.stringify(tSave)); }catch(e){}
+  if(_fbDb && owner){
+    _fbDb.ref("customer_details/"+owner).set(dSave);
+    _fbDb.ref("customer_thinkings/"+owner).set(tSave);
+    // Profile wali file isi format me padhti hai, isliye wahan bhi update karo
+    _fbDb.ref("customer_profiles/"+owner).update({details:dSave, thinkings:tSave, updatedAt:Date.now()});
+  }
+}
+function toggleLike(type, idx){
+  var arr=getArr(type); var m=arr[idx]; if(!m) return;
+  var me=getMyUid(); if(!me){ alert("Like ke liye login chahiye"); return; }
+  if(!m.likes) m.likes=[];
+  var p=m.likes.indexOf(me);
+  if(p===-1) m.likes.push(me); else m.likes.splice(p,1);
+  saveBoth(); renderAll();
+}
+function toggleCmt(type, idx){ var k=type+"-"+idx; SHOW_CMT[k]=!SHOW_CMT[k]; renderAll(); }
+function addComment(type, idx){
+  var inp=document.getElementById("cmt-"+type+"-"+idx); if(!inp||!inp.value.trim()){ alert("Pehle Comment likho"); return; }
+  var arr=getArr(type); var m=arr[idx]; if(!m) return;
+  if(!m.comments) m.comments=[];
+  m.comments.push({text:inp.value.trim(), senderUid:getMyUid(), senderName:getMyName(), time:Date.now(), date:new Date().toISOString().slice(0,10), privacy:CUR_CMT_PRIVACY});
+  saveBoth(); renderAll();
+  alert("✅ Done - Comment save ho gaya");
+}
+function canSeeCmt(c){
+  if(!c.privacy || c.privacy==="Public") return true;
+  if(c.privacy==="Private"){ return isOwnerNow() || c.senderUid===getMyUid(); }
+  return isOwnerNow() || c.senderUid===getMyUid();
+}
+function startEdit(type, idx){ if(!isOwnerNow()) return; EDITING={type:type, idx:idx}; renderAll(); }
+function cancelEdit(){ EDITING=null; renderAll(); }
+function saveEdit(type, idx){
+  var arr=getArr(type); var m=arr[idx]; if(!m) return;
+  var inp=document.getElementById("edit-"+type+"-"+idx); if(!inp||!inp.value.trim()) return;
+  m.text=inp.value.trim(); m.updatedAt=Date.now(); m.edited=true; m.privacy=CUR_PRIVACY; m.vis=CUR_PRIVACY.toLowerCase();
+  EDITING=null; saveBoth(); renderAll();
+  alert("✅ Done - Edit save ho gaya");
+}
+function changeOnePrivacy(type, idx, v){
+  if(!isOwnerNow()) return;
+  var arr=getArr(type); if(!arr[idx]) return;
+  arr[idx].privacy=v; arr[idx].vis=v.toLowerCase(); saveBoth(); renderAll();
+}
+function delOne(type, idx){
+  if(!isOwnerNow()) return;
+  if(!confirm("Ye entry hatani hai?")) return;
+  var arr=getArr(type); arr.splice(idx,1); saveBoth(); renderAll();
+}
+function cardHTML(m, type, idx){
+  var nm=(m.senderName && !isUidLike(m.senderName)) ? m.senderName : (m.who && !isUidLike(m.who) ? m.who : ((FRIEND_DATA&&FRIEND_DATA.profileName)?FRIEND_DATA.profileName:getMyName()));
   var letter=(nm||"M").charAt(0).toUpperCase();
+  var likes=m.likes||[]; var liked=likes.indexOf(getMyUid())!==-1;
+  var cmts=(m.comments||[]).filter(canSeeCmt);
   var h='<div class="card"><div style="display:flex;gap:12px"><div class="avatar o">'+esc(letter)+'</div><div style="flex:1">';
-  h+='<div><span class="msg-name">'+esc(nm)+':</span> <span style="font-size:15px">'+esc(m.text||"")+'</span> <span class="pill">🌍 '+(m.privacy||"Public")+'</span></div>';
-  h+='<div class="msg-date">📅 '+fmtDT(m.time||Date.now())+' • '+tagOf(m.date)+'</div>';
-  if(m.photo) h+='<img src="'+m.photo+'" style="width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin-top:8px">';
+  if(EDITING && EDITING.type===type && EDITING.idx===idx){
+    h+='<div class="row"><input class="input" id="edit-'+type+'-'+idx+'" value="'+esc(m.text||"").replace(/"/g,"&quot;")+'"></div>';
+    h+='<div style="margin-top:8px">'+privacyButtons()+'</div>';
+    h+='<div class="row" style="margin-top:8px"><button class="btn orange" onclick="saveEdit(\''+type+'\','+idx+')">✅ Save</button><button class="btn" onclick="cancelEdit()">✖️ Cancel</button></div>';
+  }else{
+    h+='<div><span class="msg-name">'+esc(nm)+':</span> <span style="font-size:15px">'+esc(m.text||"")+'</span></div>';
+    h+='<div class="msg-date">📅 '+fmtDT(m.time||Date.now())+'</div>';
+    if(m.photo) h+='<img src="'+m.photo+'" style="width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin-top:8px">';
+    h+='<div class="priv-row">👁️ '+(m.privacy||"Public")+'</div>';
+    h+='<div class="row" style="margin-top:8px"><button class="btn'+(liked?" liked":"")+'" onclick="toggleLike(\''+type+'\','+idx+')">❤️ Like ('+likes.length+')</button><button class="btn" onclick="toggleCmt(\''+type+'\','+idx+')">💬 Comment ('+cmts.length+')</button>';
+    if(isOwnerNow()){
+      h+='<button class="btn orange" onclick="startEdit(\''+type+'\','+idx+')">✏️ Edit</button>';
+      h+='<button class="btn" onclick="delOne(\''+type+'\','+idx+')">🗑️ Delete</button>';
+      h+='<button class="btn" onclick="changeOnePrivacy(\''+type+'\','+idx+',\'Public\')">🌍 Public</button>';
+      h+='<button class="btn" onclick="changeOnePrivacy(\''+type+'\','+idx+',\'Friend\')">👥 Friend</button>';
+      h+='<button class="btn" onclick="changeOnePrivacy(\''+type+'\','+idx+',\'Private\')">🔒 Private</button>';
+      h+='<button class="btn" onclick="changeOnePrivacy(\''+type+'\','+idx+',\'Custom\')">⚙️ Custom</button>';
+    }
+    h+='</div>';
+    if(SHOW_CMT[type+"-"+idx]){
+      h+='<div style="margin-top:10px">'+cmtPrivacyButtons()+'<div class="row" style="margin-top:6px"><input class="input" id="cmt-'+type+'-'+idx+'" placeholder="Comment likho..."><button class="btn orange" onclick="addComment(\''+type+'\','+idx+')">💬 Send</button></div>';
+      cmts.forEach(function(c){
+        var cn=(c.senderName && !isUidLike(c.senderName)) ? c.senderName : "Friend";
+        h+='<div class="cmt"><b>'+esc(cn)+':</b> '+esc(c.text||"")+' <span style="color:#999;font-size:11px">• 📅 '+fmtDT(c.time)+' • 👁️ '+(c.privacy||"Public")+'</span></div>';
+      });
+      if(!cmts.length) h+='<div style="font-size:12px;color:#999;margin-top:6px">Koi comment nahi</div>';
+      h+='</div>';
+    }
+  }
   h+='</div></div></div>'; return h;
+}
+function listHTML(arr, type, emptyText){
+  if(!arr.length) return '<div class="empty">'+emptyText+'</div>';
+  var h=""; arr.slice().sort(function(a,b){ return (b.time||0)-(a.time||0); }).forEach(function(m){
+    var oi=arr.indexOf(m); h+=cardHTML(m, type, oi);
+  }); return h;
 }
 function renderDetail(){
   var nm=(FRIEND_DATA&&FRIEND_DATA.profileName)?FRIEND_DATA.profileName:(isOwnerNow()?getMyName():"Friend");
-  var s=split3(DETAILS); var h="";
-  if(isOwnerNow()){ h+='<div class="card"><div class="row"><input class="input" id="detailInput" placeholder="Detail likho..."><button class="btn orange" onclick="addDetail()">+ Add</button></div></div>'; }
+  var h="";
+  if(isOwnerNow()){
+    h+='<div class="card"><div class="row"><input class="input" id="detailInput" placeholder="Detail likho..."><button class="btn orange" onclick="addDetail()">+ Add</button></div>'+privacyButtons()+'</div>';
+  }
   h+='<div class="sec">📝 Detail - '+nm+' ki ('+DETAILS.length+')</div>';
-  h+='<div class="sec">🟢 Present / Aaj ('+s.present.length+')</div>'+listHTML(s.present,"Aaj ki koi Detail nahi");
-  h+='<div class="sec">🔮 Future ('+s.future.length+')</div>'+listHTML(s.future,"Future ki koi Detail nahi");
-  h+='<div class="sec">📌 Past ('+s.past.length+')</div>'+listHTML(s.past,"Past ki koi Detail nahi");
+  h+=listHTML(DETAILS,"d","Koi Detail nahi");
   document.getElementById("tabDetail").innerHTML=h;
 }
 function renderThinking(){
   var nm=(FRIEND_DATA&&FRIEND_DATA.profileName)?FRIEND_DATA.profileName:(isOwnerNow()?getMyName():"Friend");
-  var s=split3(THINKINGS); var h="";
-  if(isOwnerNow()){ h+='<div class="card"><div class="row"><input class="input" id="thinkingInput" placeholder="Thinking likho..."><button class="btn orange" onclick="addThinking()">+ Add</button></div></div>'; }
+  var h="";
+  if(isOwnerNow()){
+    h+='<div class="card"><div class="row"><input class="input" id="thinkingInput" placeholder="Thinking likho..."><button class="btn orange" onclick="addThinking()">+ Add</button></div>'+privacyButtons()+'</div>';
+  }
   h+='<div class="sec">💭 Thinking - '+nm+' ki ('+THINKINGS.length+')</div>';
-  h+='<div class="sec">🟢 Present / Aaj ('+s.present.length+')</div>'+listHTML(s.present,"Aaj ki koi Thinking nahi");
-  h+='<div class="sec">🔮 Future ('+s.future.length+')</div>'+listHTML(s.future,"Future ki koi Thinking nahi");
-  h+='<div class="sec">📌 Past ('+s.past.length+')</div>'+listHTML(s.past,"Past ki koi Thinking nahi");
+  h+=listHTML(THINKINGS,"t","Koi Thinking nahi");
   document.getElementById("tabThinking").innerHTML=h;
 }
 function renderAll(){ renderDetail(); renderThinking(); }
 function showTab(w){ document.getElementById("tD").className=w==="d"?"on":""; document.getElementById("tT").className=w==="t"?"on":""; document.getElementById("tabDetail").style.display=w==="d"?"block":"none"; document.getElementById("tabThinking").style.display=w==="t"?"block":"none"; }
-
-function saveBoth(){
-  var owner=msgOwner();
-  try{ localStorage.setItem("customer_details_"+owner, JSON.stringify(DETAILS)); }catch(e){}
-  try{ localStorage.setItem("customer_thinkings_"+owner, JSON.stringify(THINKINGS)); }catch(e){}
-  if(_fbDb && owner){
-    _fbDb.ref("customer_details/"+owner).set(DETAILS);
-    _fbDb.ref("customer_thinkings/"+owner).set(THINKINGS);
-  }
-}
 function addDetail(){
   var inp=document.getElementById("detailInput"); if(!inp||!inp.value.trim()) return;
-  DETAILS.unshift({text:inp.value.trim(), senderUid:getMyUid(), senderName:getMyName(), who:getMyName(), time:Date.now(), date:new Date().toISOString().slice(0,10), privacy:"Public", boxOwner:msgOwner()});
+  DETAILS.unshift({text:inp.value.trim(), senderUid:getMyUid(), senderName:getMyName(), who:getMyName(), time:Date.now(), date:new Date().toISOString().slice(0,10), privacy:CUR_PRIVACY, vis:CUR_PRIVACY.toLowerCase(), likes:[], comments:[], boxOwner:msgOwner()});
   inp.value=""; saveBoth(); renderDetail();
+  alert("✅ Done - Detail save ho gayi");
 }
 function addThinking(){
   var inp=document.getElementById("thinkingInput"); if(!inp||!inp.value.trim()) return;
-  THINKINGS.unshift({text:inp.value.trim(), senderUid:getMyUid(), senderName:getMyName(), who:getMyName(), time:Date.now(), date:new Date().toISOString().slice(0,10), privacy:"Public", boxOwner:msgOwner()});
+  THINKINGS.unshift({text:inp.value.trim(), senderUid:getMyUid(), senderName:getMyName(), who:getMyName(), time:Date.now(), date:new Date().toISOString().slice(0,10), privacy:CUR_PRIVACY, vis:CUR_PRIVACY.toLowerCase(), likes:[], comments:[], boxOwner:msgOwner()});
   inp.value=""; saveBoth(); renderThinking();
+  alert("✅ Done - Thinking save ho gayi");
 }
-
 function loadAll(){
   var owner=msgOwner();
-  // Local - Timeline + Profile dono dibbi
+  // Local - customer_details / customer_thinkings / my_profile teeno se
   try{
-    var pp=JSON.parse(localStorage.getItem("my_profile")||"{}");
-    var d1=JSON.parse(localStorage.getItem("customer_details_"+owner)||"[]");
-    var d2=JSON.parse(localStorage.getItem("customer_details")||"[]");
+    var pp={}; try{ pp=JSON.parse(localStorage.getItem("my_profile")||"{}"); }catch(e){}
+    var d1=[]; try{ d1=JSON.parse(localStorage.getItem("customer_details_"+owner)||"[]"); }catch(e){}
+    var d2=[]; try{ d2=JSON.parse(localStorage.getItem("customer_details")||"[]"); }catch(e){}
     DETAILS=dedup([].concat(d1).concat(d2).concat(pp.details||[]));
-    var t1=JSON.parse(localStorage.getItem("customer_thinkings_"+owner)||"[]");
-    var t2=JSON.parse(localStorage.getItem("customer_thinkings")||"[]");
+    var t1=[]; try{ t1=JSON.parse(localStorage.getItem("customer_thinkings_"+owner)||"[]"); }catch(e){}
+    var t2=[]; try{ t2=JSON.parse(localStorage.getItem("customer_thinkings")||"[]"); }catch(e){}
     THINKINGS=dedup([].concat(t1).concat(t2).concat(pp.thinkings||[]));
   }catch(e){}
-  document.getElementById("pName").textContent = getMyName() || "Loading...";
+  var nm=getMyName(); if(nm && !isUidLike(nm)) document.getElementById("pName").textContent=nm;
   renderAll();
+  // Firebase - LIVE suno, once nahi. Taaki Profile se save karte hi yahan aa jaye, refresh ki zarurat nahi
   if(_fbDb && owner){
-    _fbDb.ref("customer_profiles/"+owner).once("value").then(function(s){
+    _fbDb.ref("customer_profiles/"+owner).on("value", function(s){
       var P=s.val()||{}; FRIEND_DATA=P;
-      document.getElementById("pName").textContent = P.profileName||P.name||getMyName()||"Loading...";
-      document.getElementById("pEmail").textContent = "✉️ "+(P.email||"-");
-      document.getElementById("pMobile").textContent = "📱 "+(P.mobile||P.phone||"-");
-      document.getElementById("ttl").textContent = "📝 "+(P.profileName||P.name||getMyName())+" ki Detail / Thinking";
+      var pn=P.profileName||P.name||"";
+      if(pn && !isUidLike(pn)) document.getElementById("pName").textContent=pn;
+      var em=P.email||""; document.getElementById("pEmail").textContent="✉️ "+((em && !isUidLike(em)) ? em : "-");
+      var mo=P.mobile||P.phone||""; document.getElementById("pMobile").textContent="📱 "+((mo && !isUidLike(mo)) ? mo : "-");
+      document.getElementById("ttl").textContent="📝 "+(pn||getMyName())+" ki Detail / Thinking";
       var d2=P.details||[]; var t2=P.thinkings||[];
       if(!Array.isArray(d2)) d2=Object.keys(d2).map(function(k){return d2[k];});
       if(!Array.isArray(t2)) t2=Object.keys(t2).map(function(k){return t2[k];});
+      // Profile se aaya purana data bhi mila do, overwrite mat karo
       DETAILS=dedup(DETAILS.concat(d2)); THINKINGS=dedup(THINKINGS.concat(t2)); renderAll();
     });
-    _fbDb.ref("customer_details/"+owner).once("value").then(function(s){
+    _fbDb.ref("customer_details/"+owner).on("value", function(s){
       var a=[]; s.forEach(function(c){ a.push(c.val()); });
       if(a.length){ DETAILS=dedup(DETAILS.concat(a)); renderAll(); }
     });
-    _fbDb.ref("customer_thinkings/"+owner).once("value").then(function(s){
+    _fbDb.ref("customer_thinkings/"+owner).on("value", function(s){
       var a=[]; s.forEach(function(c){ a.push(c.val()); });
       if(a.length){ THINKINGS=dedup(THINKINGS.concat(a)); renderAll(); }
     });
+  }else{
+    // Firebase connect nahi hua to screen pe likh do, chupchap khali mat dikhao
+    var warn=document.createElement("div");
+    warn.style.cssText="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin:12px;font-size:13px;";
+    warn.innerHTML="<b>⚠️ Firebase connect nahi hua</b><br>Net check karo, phir page reload karo. Local wala data hi dikh raha hai.";
+    document.querySelector(".wrap").appendChild(warn);
   }
 }
 loadAll();
