@@ -466,5 +466,59 @@ showTab("m");
   
 <script src="user-fix.js"></script>
 
+
+
+
+
+<!-- OLD CODE PRESERVED - loadAll wala purana Firebase code waisa hi rahega -->
+<!-- NEW SCRIPT - Firebase se User ka Detail / Thinking User ko dikhao -->
+
+<script>
+// UPDATE: Firebase se User ka Detail / Thinking User ko dikhao
+// Ye script timedatalist.html ke neeche, </body> se pehle lagana hai
+(function(){
+  function loadUserDetailThinkingFromFirebase(){
+    try{
+      var owner = "";
+      // owner = page ka malik - Friend ka page ho to uska, nahi to apna
+      if(typeof msgOwner === "function"){ owner = msgOwner(); }
+      if(!owner){
+        try{ owner = localStorage.getItem("auth_uid") || ""; }catch(e){}
+      }
+      if(!owner) return;
+      if(typeof _fbDb === "undefined" || !_fbDb) return;
+
+      // 1. Detail - Firebase se
+      _fbDb.ref("customer_details/"+owner).once("value").then(function(s){
+        var a=[]; s.forEach(function(c){ a.push(c.val()); });
+        if(a.length){ DETAILS=a; }
+        // Local me bhi bhar do, taaki agali baar bina net ke bhi dikhe
+        try{ localStorage.setItem("customer_details_"+owner, JSON.stringify(DETAILS)); }catch(e){}
+        if(typeof renderAll === "function") renderAll();
+      });
+
+      // 2. Thinking - Firebase se
+      _fbDb.ref("customer_thinkings/"+owner).once("value").then(function(s){
+        var a=[]; s.forEach(function(c){ a.push(c.val()); });
+        if(a.length){ THINKINGS=a; }
+        try{ localStorage.setItem("customer_thinkings_"+owner, JSON.stringify(THINKINGS)); }catch(e){}
+        if(typeof renderAll === "function") renderAll();
+      });
+
+    }catch(e){}
+  }
+
+  // Page khulte hi 1 baar, aur thoda ruk ke dobara - taaki _fbDb load ho jaye
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(loadUserDetailThinkingFromFirebase, 800); });
+  }else{
+    setTimeout(loadUserDetailThinkingFromFirebase, 800);
+  }
+})();
+</script>
+
+
+  
+
 </body>
 </html>
