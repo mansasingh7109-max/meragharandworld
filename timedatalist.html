@@ -690,6 +690,80 @@ try{ showTab("d"); }catch(e){}
 })();
 </script>
 
+
+
+<script>
+// FIX: Detail / Thinking - Profile wali dibbi se bhi uthao, Timeline me dikhao
+// OLD CODE delete nahi kiya, ye sirf chhuti hui dibbi se data bhar dega
+(function(){
+  function dedup(arr){
+    var seen={}, res=[];
+    (arr||[]).forEach(function(m){
+      if(!m) return;
+      // Profile wala data kabhi-kabhi sirf text hota hai, usko bhi lo
+      if(typeof m==="string") m={text:m, time:Date.now(), date:new Date().toISOString().slice(0,10)};
+      if(!m.text) return;
+      var k=(m.text||"")+"|"+(m.time||"");
+      if(seen[k]) return;
+      seen[k]=1; res.push(m);
+    });
+    return res;
+  }
+  function fromLocalProfile(){
+    var d=[], t=[];
+    try{
+      // 1. my_profile ke andar details / thinkings
+      var pp = JSON.parse(localStorage.getItem("my_profile")||"{}");
+      if(pp.details) d = d.concat(pp.details);
+      if(pp.thinkings) t = t.concat(pp.thinkings);
+      // 2. profile_ wali koi bhi key
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf("profile")==0){
+          try{
+            var v = JSON.parse(localStorage.getItem(k)||"{}");
+            if(v && v.details) d = d.concat(v.details);
+            if(v && v.thinkings) t = t.concat(v.thinkings);
+            if(v && v.profileName) {}
+          }catch(e){}
+        }
+      }
+    }catch(e){}
+    return {d:d, t:t};
+  }
+  function rescue(){
+    try{
+      var lp = fromLocalProfile();
+      if(typeof DETAILS!=="undefined") DETAILS = dedup(DETAILS.concat(lp.d));
+      if(typeof THINKINGS!=="undefined") THINKINGS = dedup(THINKINGS.concat(lp.t));
+      if(typeof renderAll==="function") renderAll();
+    }catch(e){}
+
+    // Firebase - Profile wali dibbi se bhi lo
+    try{
+      var owner = (typeof msgOwner==="function") ? msgOwner() : (localStorage.getItem("auth_uid")||"");
+      if(!owner || typeof _fbDb==="undefined" || !_fbDb) return;
+      _fbDb.ref("customer_profiles/"+owner).once("value").then(function(s){
+        var P = s.val()||{};
+        var d2 = P.details || P.Detail || [];
+        var t2 = P.thinkings || P.Thinking || [];
+        // Agar Profile me ek-ek karke object me hai to array banao
+        if(!Array.isArray(d2)) d2 = Object.keys(d2).map(function(k){ return d2[k]; });
+        if(!Array.isArray(t2)) t2 = Object.keys(t2).map(function(k){ return t2[k]; });
+        if(typeof DETAILS!=="undefined") DETAILS = dedup(DETAILS.concat(d2));
+        if(typeof THINKINGS!=="undefined") THINKINGS = dedup(THINKINGS.concat(t2));
+        if(typeof renderAll==="function") renderAll();
+      });
+    }catch(e){}
+  }
+  setTimeout(rescue, 1000);
+  setTimeout(rescue, 3000);
+})();
+</script>
+
+
+
+
   
 </body>
 <</html>
