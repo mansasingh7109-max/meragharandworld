@@ -579,6 +579,7 @@ showTab("m");
     });
     return out;
   }
+  
   function dedupS(arr){
     var seen={}, out=[];
     arr.forEach(function(m){
@@ -608,7 +609,7 @@ showTab("m");
     var dbg=document.getElementById("dbgBox");
     if(!dbg){ dbg=document.createElement("div"); dbg.id="dbgBox"; dbg.style.cssText="background:#fff59d;border:2px solid #e65100;padding:10px;margin:10px;border-radius:10px;font-size:13px;white-space:pre-wrap;"; document.body.insertBefore(dbg, document.body.firstChild); }
     function show(t){ try{ dbg.textContent=t; }catch(e){} }
-    show("STRICT MODE ON\nLOGIN: "+loginUid+"\nTIMELINE OWNER: "+ownerUid+"\nSirf isi ID ka data dikhega, dusre ka nahi.");
+    show("Timeline load ho rahi hai...");
 
     DETAILS=[]; THINKINGS=[]; MSGS=[]; COMMENTS=[];
     try{ renderAll(); }catch(e){}
@@ -629,7 +630,7 @@ showTab("m");
       var a=toArrS(s.val()).filter(function(m){ return isOwnerEntry(m, ownerUid, loginUid); });
       if(a.length){ DETAILS=dedupS(DETAILS.concat(a)); }
       try{ renderAll(); }catch(e){}
-      show("STRICT MODE ON\nLOGIN: "+loginUid+"\nOWNER: "+ownerUid+"\nDetail (sirf tumhara): "+DETAILS.length+"\nAb Thinking la rahe hain...");
+      show("Timeline load ho rahi hai...");
       return window._fbDb.ref("customer_thinkings/"+ownerUid).once("value");
     }).then(function(s){
       var a=toArrS(s.val()).filter(function(m){ return isOwnerEntry(m, ownerUid, loginUid); });
@@ -644,7 +645,7 @@ showTab("m");
       if(pd.length) DETAILS=dedupS(DETAILS.concat(pd));
       if(pt.length) THINKINGS=dedupS(THINKINGS.concat(pt));
       try{ renderProfile(); renderAll(); }catch(e){}
-      show("STRICT MODE ON\nLOGIN: "+loginUid+"\nOWNER: "+ownerUid+"\nDetail (sirf tumhara): "+DETAILS.length+" | Thinking (sirf tumhara): "+THINKINGS.length+"\nNaam: "+(P.profileName||P.name||"")+"\nDusre ki photo ab nahi aayegi.");
+    show("Timeline load ho rahi hai...");
     }).catch(function(err){ show("ERROR: "+err); });
 
     window._fbDb.ref("group_msgs/"+ownerUid+"/messages").once("value").then(function(s){
@@ -678,6 +679,39 @@ showTab("m");
   setTimeout(function(){ try{ loadAll(); }catch(e){} }, 800);
 })();
 </script>
+
+
+
+<script>
+// ✅ HIDE LOGIN / OWNER ID - user ko ID kabhi nahi dikhega
+(function(){
+if(window._hideIdDone) return; window._hideIdDone = true;
+
+// 1. Peela debug box hamesha chhupao
+var b = document.getElementById('dbgBox');
+if(b) b.style.display = 'none';
+
+// 2. Baad me bhi agar ban jaye to turant chhupao
+var obs = new MutationObserver(function(){
+  var d = document.getElementById('dbgBox');
+  if(d) d.style.display = 'none';
+});
+obs.observe(document.body, {childList:true, subtree:true});
+
+// 3. show() wali purani ID wali line ko khatam karo
+try{
+  var oldShow = window.show;
+  window.show = function(t){
+    if(!t) return;
+    // Agar text me LOGIN / OWNER / lambi ID hai to dikhao hi mat
+    if(String(t).indexOf('LOGIN:') > -1 || String(t).indexOf('OWNER:') > -1 || String(t).indexOf('STRICT MODE') > -1) return;
+    if(oldShow) oldShow(t);
+  };
+}catch(e){}
+})();
+</script>
+
+
   
 </body>
 </html>
