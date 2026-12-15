@@ -1,4 +1,10 @@
-<!DOCTYPE html>
+
+
+
+
+
+<script src="friend-preview.html"></script> 
+ <script src="friend-preview.js"></script> <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>World Friends</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -50,8 +56,18 @@ for(var i=2;i<=4;i++){ var pp = P['profilePhoto'+i]; if(pp) alb += '<img src="'+
 h += '<div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)">'
 + pic
 + '<div style="padding:10px;text-align:center"><b>'+name+'</b><div style="font-size:11px;color:#999">📸 Album photos</div><div style="display:flex;justify-content:center;margin:4px 0">'+alb+'</div>'
-+ '<button onclick="location.href=\'profile.html?uid='+id+'\'" style="background:#2196F3;color:#fff;border:none;padding:8px;width:100%;border-radius:16px;font-weight:bold;margin-top:4px">👤 Profile Dekho</button>'
+
 + '<button onclick="location.href=\'album.html?uid='+id+'\'" style="background:#9C27B0;color:#fff;border:none;padding:8px;width:100%;border-radius:16px;font-weight:bold;margin-top:4px">📸 Album Dekho</button>'
+
+
+
+
+
++ '<button onclick="location.href=\'friend-preview.html?uid='+id+'\'" style="background:#9C27B0;color:#fff;border:none;padding:8px;width:100%;border-radius:16px;font-weight:bold;margin-top:4px">👁️ Preview</button>'
+  
+  
+
+  
 + '<button onclick="location.href=\'timedatalist.html?uid='+id+'\'" style="background:#E91E63;color:#fff;border:none;padding:8px;width:100%;border-radius:16px;font-weight:bold;margin-top:4px">📅 Timeline Dekho</button>'
 + '</div></div>';
 });
@@ -60,4 +76,40 @@ document.getElementById('worldList').innerHTML = h || '<div style="grid-column:1
 }
 loadWorld("");
 </script>
+
+
+
+<script>
+// FIX: Manisha jaisi UID ko Dost list me dikhana band - purane function ko override
+function showPhone(v){
+  if(!v) return "";
+  var s=String(v).trim();
+  var digits=s.replace(/[^0-9]/g,"");
+  if(s.length>15) return "";
+  if(/[a-zA-Z]/.test(s)) return "";
+  if(digits.length===10) return digits;
+  return "";
+}
+var _oldRenderMyFriends = renderMyFriends;
+renderMyFriends = function(filter){
+  var box=document.getElementById('myFriendsList');
+  if(!box) return;
+  var q=(filter||"").toLowerCase();
+  var html="";
+  FRIENDS.forEach(function(f){
+    if(FRIEND_STATUS[f._uid]!=="accepted") return;
+    if(q && f.name.toLowerCase().indexOf(q)===-1) return;
+    var ph = showPhone(f.role);
+    html+='<div class="mycard"><div class="fp">'+photoHtml(f.photoUrl,'👤')+'</div><div class="info"><div class="fn">'+esc(f.name)+'</div><div class="st">✅ Dost'+(ph?' • '+esc(ph):'')+'</div></div><button class="chatbtn" onclick="openChatByUid(\''+f._uid+'\')">💬 Chat</button><button class="chatbtn" style="background:#7b1fa2;margin-left:6px;" onclick="openPreview(\''+f._uid+'\')">👁️ Preview</button><button class="chatbtn" style="background:#f44336;margin-left:6px;" onclick="unfriend(\''+f._uid+'\',\''+esc(f.name).replace(/'/g,"")+'\')">🚫 Unfriend</button><button class="chatbtn" style="background:#000;margin-left:6px;" onclick="blockFriend(\''+f._uid+'\',\''+esc(f.name).replace(/'/g,"")+'\')">⛔ Block</button></div>';
+  });
+  box.innerHTML=html||'<div class="empty">Koi accepted dost nahi</div>';
+};
+renderAll("");
+</script>
+
+
+  
+
+
+  
 </body></html>
