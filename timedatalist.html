@@ -714,34 +714,8 @@ try{
 
 
 
-<script>
-// ✅ UPAR WALA EXTRA COMMENT BOX HATAO - neeche wala rahega
-(function(){
-if(window._hideTopComment) return; window._hideTopComment = true;
 
-function hideTop(){
-  // Saare Comment Box dhoondo
-  var all = document.querySelectorAll('div, section');
-  var found = [];
-  all.forEach(function(el){
-    if(el.innerText && el.innerText.indexOf('Comment Box') > -1 && el.innerText.length < 500){
-      found.push(el);
-    }
-  });
-  // Pehla wala = upar wala extra, usko hi chhupao
-  if(found.length > 0){
-    var top = found[0];
-    // Uske parent box tak jao
-    var box = top;
-    for(var i=0;i<4;i++){ if(box.parentElement) box = box.parentElement; }
-    box.style.display = 'none';
-  }
-}
-setTimeout(hideTop, 500);
-setTimeout(hideTop, 2000);
-})();
-</script>
-  
+
   
 </body>
 </html>
