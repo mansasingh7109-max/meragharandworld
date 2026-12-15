@@ -714,7 +714,20 @@ try{
 
 
 
-
+<script>
+// ✅ SAFE - sirf upar wala Comment Box, page ko haath nahi lagayega
+setTimeout(function(){
+  var all = document.querySelectorAll('div');
+  for(var i=0;i<all.length;i++){
+    var el = all[i];
+    // Sirf chhota sa box, jisme Comment Box likha ho aur Comment Save Karo button ho
+    if(el.innerText && el.innerText.indexOf('Comment Box') > -1 && el.innerText.indexOf('Comment Save Karo') > -1 && el.innerText.length < 400){
+      el.style.display = 'none';
+      break; // ✅ Sirf pehla wala, baaki ko haath mat lagao
+    }
+  }
+}, 800);
+</script>
 
   
 </body>
