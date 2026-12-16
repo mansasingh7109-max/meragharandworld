@@ -375,6 +375,25 @@ try{PRIV_placeBtn("friendsPublic","hdr");}catch(e){}
 <script src="connect.js"></script>  
 
 <script src="view.js"></script>
+
+
+
+<script>
+// ✅ HEADER WALA PRIVACY BOX HATAO - setting andar se kaam karegi
+setTimeout(function(){
+  var all = document.querySelectorAll('div, section, aside');
+  for(var i=0;i<all.length;i++){
+    var el = all[i];
+    // Sirf wahi box jisme Privacy Save Karo button hai
+    if(el.innerText && el.innerText.indexOf('Privacy Save Karo') > -1 && el.innerText.length < 800){
+      el.style.display = 'none';
+      break; // ✅ Sirf pehla wala, baaki ko haath mat lagao
+    }
+  }
+}, 800);
+</script>
+
+  
   
 </body></html>
   
