@@ -224,9 +224,8 @@ function renderMessages() {
   var arr = MSGS.filter(function(m){ return !m.boxOwner || String(m.boxOwner) === String(msgOwner()); }).slice().sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
   var past = arr;
   var h = '';
-  if(isOwnerNow()){ h = '<div class="card"><div class="row"><input class="input" id="msgInput" placeholder="Message likho..."><button class="btn orange" onclick="sendMsg1st()">💬 Send</button><button class="btn" onclick="tagMsg()">🏷️ Tag</button><button class="btn" onclick="pickPhoto()">📸 Photo</button><button class="btn" onclick="pickVideo()">🎥 Video</button></div></div>'; }
-  h += '<div class="sec">📌 My - Message (' + past.length + ')</div>';
-  if (!past.length) h += '<div class="empty">Koi message nahi</div>';
+
+
   past.forEach(function (m) { h += cardHTML(m, false); });
   var carr = COMMENTS.slice().sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
   h += '<div class="sec">💬 GROUP Friends Comments (' + carr.length + ")</div>";
@@ -713,7 +712,6 @@ try{
 
 
 
-
 <script>
 // ✅ SAFE - sirf upar wala Comment Box, page ko haath nahi lagayega
 setTimeout(function(){
@@ -728,7 +726,7 @@ setTimeout(function(){
   }
 }, 800);
 </script>
-
+  
   
 </body>
 </html>
