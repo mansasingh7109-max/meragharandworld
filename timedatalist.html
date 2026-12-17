@@ -797,6 +797,61 @@ window.editComment2 = function(t,is2nd){
 setTimeout(function(){ try{renderAll();}catch(e){} },1200);
 })();
 </script>
+
+
+
+
+<script>
+// Reply usi photo/message ke neeche - upar naya comment nahi banega
+(function(){
+function saveBoth(){
+  var owner=msgOwner();
+  try{localStorage.setItem("group_msgs_"+owner,JSON.stringify(MSGS));}catch(e){}
+  try{localStorage.setItem("group_comments_"+owner,JSON.stringify(COMMENTS));}catch(e){}
+  if(window._fbDb){
+    _fbDb.ref("group_msgs/"+owner+"/messages").set(MSGS);
+    _fbDb.ref("group_comments/"+owner+"/messages").set(COMMENTS);
+  }
+}
+window.replyComment2=function(t){
+  var txt=prompt("Reply likho:");
+  if(!txt||!txt.trim()) return;
+  var reply={text:txt.trim(),senderUid:getMyUid(),senderName:getMyName(),who:getMyName(),time:Date.now()};
+  var found=false;
+  [MSGS,COMMENTS].forEach(function(arr){
+    arr.forEach(function(m){
+      if(String(m.time)===String(t)){
+        m.replies=m.replies||[];
+        m.replies.push(reply);
+        found=true;
+      }
+    });
+  });
+  if(!found){ alert("Ye message nahi mila"); return; }
+  saveBoth();
+  renderMessages();
+};
+/* Card ke andar, button ke neeche Reply dikhao */
+var oldCard=window.cardHTML;
+window.cardHTML=function(m,is2nd){
+  var h=oldCard(m,is2nd);
+  if(!m.replies||!m.replies.length) return h;
+  var r='<div style="margin:10px 0 0 18px;padding:8px 10px;background:#f3e5f5;border-left:3px solid #7b1fa2;border-radius:8px;">';
+  m.replies.forEach(function(x){
+    r+='<div style="font-size:14px;margin:4px 0;">↩️ <b>'+esc(x.senderName||x.who||"Friend")+':</b> '+esc(x.text)+'</div>';
+  });
+  r+='</div>';
+  /* Card band hone se pehle Reply box lagao */
+  var pos=h.lastIndexOf("</div></div></div>");
+  if(pos>-1) h=h.slice(0,pos)+r+h.slice(pos);
+  else h+=r;
+  return h;
+};
+setTimeout(function(){try{renderAll();}catch(e){}},1200);
+})();
+</script>
+
+
   
 </body>
 </html>
