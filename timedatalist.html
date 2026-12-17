@@ -467,7 +467,7 @@ showTab("m");
     var h='<div class="card">';
     if(ph) h+='<img class="photo" src="'+ph+'" onclick="openPreview(this.src)" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;display:block;margin:0 auto 10px;">';
     h+='<div style="display:flex;gap:12px"><div class="avatar '+(is2nd?"p":"o")+'">'+esc(letter)+'</div><div style="flex:1;min-width:0">';
-    h+='<div class="msg-date">📌 Past 📅 '+fmtDT(tm)+' • '+esc(nm)+' <span class="pill">🌍 '+(m.privacy||"Public")+'</span></div>';
+    h+='<div class="msg-date">📌 Date 📅 '+fmtDT(tm)+' • '+esc(nm)+' <span class="pill">🌍 '+(m.privacy||"Public")+'</span></div>';
     h+='<div style="font-size:15px;white-space:pre-wrap;margin:6px 0;">'+esc(txt)+'</div>';
     h+='<div class="row" style="margin-top:8px">'+(is2nd?actionBtns(m,true):actionBtns1st(m))+"</div>";
     h+="</div></div></div>"; return h;
@@ -726,7 +726,77 @@ setTimeout(function(){
   }
 }, 800);
 </script>
-  
+
+
+
+
+
+<script>
+// FINAL Like Dislike Reply - sabke liye, kaam karega
+// Edit Hide/Delete - sirf Owner + comment likhne wala Friend
+(function(){
+var oldAction = window.actionBtns;
+window.actionBtns = function(m, is2nd){
+  var mine = !!(m.senderUid && getMyUid() && m.senderUid===getMyUid());
+  var owner = isOwnerNow();
+  var t = m.time||0;
+  var likeN = (m.likes||[]).length;
+  var disN = (m.dislikes||[]).length;
+  var h = "";
+  if(mine || owner) h += '<button class="btn" onclick="editComment2('+t+','+(is2nd?1:0)+')">✏️ Edit</button>';
+  if(mine || owner) h += '<button class="btn" onclick="'+(is2nd?'hideComment(this)':'hideMsg(this,'+t+')')+'">🗑️ Hide/Delete</button>';
+  h += '<button class="btn" onclick="replyComment2('+t+')">💬 Reply</button>';
+  h += '<button class="btn" onclick="likeBtn2('+t+','+(is2nd?1:0)+',1)">👍 Like ('+likeN+')</button>';
+  h += '<button class="btn" onclick="likeBtn2('+t+','+(is2nd?1:0)+',0)">👎 Dislike ('+disN+')</button>';
+  return h;
+};
+function findArr(is2nd){ return is2nd ? COMMENTS : MSGS; }
+function saveArr(is2nd){
+  var owner = msgOwner();
+  if(is2nd){
+    try{localStorage.setItem("group_comments_"+owner,JSON.stringify(COMMENTS));}catch(e){}
+    if(window._fbDb) _fbDb.ref("group_comments/"+owner+"/messages").set(COMMENTS);
+  }else{
+    try{localStorage.setItem("group_msgs_"+owner,JSON.stringify(MSGS));}catch(e){}
+    if(window._fbDb) _fbDb.ref("group_msgs/"+owner+"/messages").set(MSGS);
+  }
+}
+window.likeBtn2 = function(t,is2nd,isLike){
+  var arr=findArr(is2nd), me=getMyUid()||"me";
+  for(var i=0;i<arr.length;i++){
+    if(String(arr[i].time)===String(t)){
+      arr[i].likes=arr[i].likes||[]; arr[i].dislikes=arr[i].dislikes||[];
+      var a=isLike?arr[i].likes:arr[i].dislikes;
+      var b=isLike?arr[i].dislikes:arr[i].likes;
+      var ix=a.indexOf(me);
+      if(ix>-1) a.splice(ix,1); else a.push(me);
+      var jx=b.indexOf(me); if(jx>-1) b.splice(jx,1);
+      break;
+    }
+  }
+  saveArr(is2nd); renderMessages();
+};
+window.replyComment2 = function(t){
+  var txt=prompt("Reply likho:");
+  if(!txt || !txt.trim()) return;
+  COMMENTS.unshift({text:"↩️ Reply: "+txt.trim(),senderUid:getMyUid(),senderName:getMyName(),who:getMyName(),time:Date.now(),date:new Date().toISOString().slice(0,10),privacy:"Public",boxOwner:msgOwner(),owner:msgOwner(),type:"comment"});
+  saveArr(1); renderMessages();
+};
+window.editComment2 = function(t,is2nd){
+  var arr=findArr(is2nd);
+  for(var i=0;i<arr.length;i++){
+    if(String(arr[i].time)===String(t)){
+      var nw=prompt("Edit karo:",arr[i].text);
+      if(nw===null || !nw.trim()) return;
+      arr[i].text=nw.trim(); arr[i].edited=true;
+      break;
+    }
+  }
+  saveArr(is2nd); renderMessages();
+};
+setTimeout(function(){ try{renderAll();}catch(e){} },1200);
+})();
+</script>
   
 </body>
 </html>
