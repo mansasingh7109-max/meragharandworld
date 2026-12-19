@@ -294,6 +294,71 @@ function setUpdateTime(m){ m.updatedAt = Date.now(); return m; }
 
 
 <script src="profile-box-show.js"></script>
+
+<script>
+// UPDATE: Account badle to purane friend ka naam-photo saaf, naye ka uski apni ID se
+try{
+  if(window.firebase && firebase.auth){
+    firebase.auth().onAuthStateChanged(function(u){
+      if(!u || !u.uid) return;
+      try{
+        var puraniId = localStorage.getItem("last_auth_uid") || "";
+        if(puraniId && puraniId !== u.uid){
+          ["customer_name","customer_username","customer_photo","customer_phone","customer_profile","customer_login","my_profile","my_name"].forEach(function(k){
+            localStorage.removeItem(k);
+          });
+        }
+        localStorage.setItem("last_auth_uid", u.uid);
+        localStorage.setItem("auth_uid", u.uid);
+        localStorage.setItem("customer_logged_in","1");
+      }catch(e){}
+      // Naye account ka naam-photo Firebase me uski apni ID se lao
+      try{
+        var db = window._fbDb || firebase.database();
+        db.ref("customer_profiles/" + u.uid).once("value").then(function(s){
+          var P = s.val() || {};
+          var nm = P.profileName || P.name || u.displayName || "";
+          var ph = P.profilePhoto || P.photo || u.photoURL || "";
+          try{
+            if(nm) localStorage.setItem("customer_name", nm);
+            if(ph) localStorage.setItem("customer_photo", ph);
+          }catch(e){}
+          var pn = document.getElementById("pfName");
+          if(pn && nm) pn.textContent = nm;
+        }).catch(function(){});
+      }catch(e){}
+    });
+  }
+}catch(e){}
+</script>
+
+
+
+<script>
+// UPDATE: Login hote hi World Friends list ke liye profile entry banao
+try{
+  if(window.firebase && firebase.auth){
+    firebase.auth().onAuthStateChanged(function(u){
+      if(!u || !u.uid) return;
+      try{
+        var db = window._fbDb || firebase.database();
+        var ref = db.ref("customer_profiles/" + u.uid);
+        ref.once("value").then(function(s){
+          var P = s.val() || {};
+          var upd = {};
+          if(!P.profileName && !P.name && u.displayName) upd.profileName = u.displayName;
+          if(!P.profilePhoto && !P.photo && u.photoURL) upd.profilePhoto = u.photoURL;
+          if(!P.createdAt) upd.createdAt = Date.now();
+          upd.lastLoginAt = Date.now();
+          upd.uid = u.uid;
+          ref.update(upd);
+        }).catch(function(){});
+      }catch(e){}
+    });
+  }
+}catch(e){}
+</script>
+
   
 </body>
 </html>
