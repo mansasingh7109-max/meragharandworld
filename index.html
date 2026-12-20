@@ -1845,7 +1845,7 @@ function searchWorldFriends(q){
           var name=P.profileName||P.name||"Friend";
           var photo=P.profilePhoto||P.photo||"";
           var pic=(photo && (photo.indexOf("http")==0 || photo.indexOf("data:")==0)) ? '<img src="'+photo+'" style="width:52px;height:52px;border-radius:50%;object-fit:cover">' : '<div style="width:52px;height:52px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto">👤</div>';
-          h+='<div onclick="location.href=\'profile.html?uid='+id+'\'" style="text-align:center;cursor:pointer;white-space:nowrap;background:#fff;border:1px solid #eee;border-radius:12px;padding:6px 2px">'
+          h+='<div onclick="location.href=\'friend-preview.html?uid='+id+'\'" style="text-align:center;cursor:pointer;white-space:nowrap;background:#fff;border:1px solid #eee;border-radius:12px;padding:6px 2px">'
           +'<div style="display:flex;justify-content:center">'+pic+'</div>'
           +'<div style="font-size:12px;font-weight:bold;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px">'+name+'</div>'
           +'<div style="font-size:10px;color:#2e7d32;font-weight:bold">✅ Accepted</div>'
@@ -6166,7 +6166,37 @@ html, body{
 
 
 
-
+<script>
+/* FRIEND CLICK = PREVIEW PAGE - old code with update */
+(function(){
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var txt=(t.textContent||'').trim();
+ var card=t.closest('div');
+ var pura='';
+ var up=t;
+ for(var i=0;i<5&&up;i++){ pura=(up.textContent||''); if(pura.indexOf('Profile Dekho')!==-1||pura.indexOf('Tap karo')!==-1)break; up=up.parentElement; }
+ if(txt.indexOf('Profile Dekho')===-1 && pura.indexOf('Profile Dekho')===-1 && pura.indexOf('Tap karo')===-1) return;
+ if(txt.indexOf('Chat')!==-1) return;
+ e.preventDefault(); e.stopPropagation();
+ var db=window._fbDb||(window.firebase&&firebase.database&&firebase.database());
+ if(!db){alert('Thoda ruk ke phir click karo');return;}
+ db.ref('customer_profiles').once('value').then(function(s){
+  var all=s.val()||{}, mila='';
+  Object.keys(all).forEach(function(id){
+   var P=all[id]||{}; var nm=P.profileName||P.name||'';
+   if(nm && pura.toLowerCase().indexOf(nm.toLowerCase())!==-1) mila=id;
+  });
+  if(mila){
+   try{sessionStorage.setItem('VIEW_OWNER_UID',mila);}catch(err){}
+   location.href='friend-view.html?uid='+encodeURIComponent(mila);
+  }else{
+   alert('Is friend ka data abhi pura save ni hai, isliye preview ni khula');
+  }
+ });
+},true);
+})();
+</script>
 
 
 </body>
